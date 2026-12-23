@@ -71,6 +71,8 @@ const SAY = {
   nofile: '아무것도 안 뜨면 사파리나 크롬으로 열어서 다시 눌러 주세요.',
   toofar: '두 돌 전 아기와 열 달 안의 예정일까지 볼 수 있어요.',
   oddtall: '이 나이의 키와 많이 달라요. 키를 다시 확인해 주세요.',
+  nosave: '이 브라우저가 저장을 막고 있어요. 이 화면을 닫으면 사라져요.',
+  bigger: wear => `이 아기가 ${wear}을 입을 때는 90도 작아요. 95나 100을 보고, 사기 전에 키를 한 번 더 물어보세요.`,
   noshop: 'AI가 꼽은 곳을 못 불러왔어요. 아래에서 사이즈로 바로 찾아보세요.',
 };
 
@@ -119,6 +121,7 @@ const date = t => { const [y, m, d] = (t || '').split('-').map(Number), b = new 
 const DAY = MONTH * 864e5, to = n => n % 10 ? '로' : '으로', link = new URLSearchParams(location.hash.slice(1));
 let given = !!date(link.get('b')), birth = date(link.get('b')) || (START ? new Date(START + 'T00:00') : example()), gift = GIFT0, size = +SIZE, wear = '여름옷';
 if (SIZES.includes(+link.get('s'))) size = +link.get('s'); if (WEAR[link.get('w')]) wear = link.get('w');
+const rate = v => v > .85 && v < 1.15 ? +v : 1; if (given && link.has('s')) GROW.k = rate(link.get('k')); // 보낸 사람이 키를 넣었으면 그 키에 맞춘다
 let h = LO, cam = LO, base = LO, moved = false, ppc = guess(), W = 0, H = 0, raf = 0, hold = 0, skip = null, was, sky, age = 0, plan;
 try { ppc = +localStorage.ppc || ppc; } catch {}
 function guess() { const u = navigator.userAgent, w = Math.min(screen.width, screen.height); if (/iPhone/.test(u)) return devicePixelRatio > 2 ? 60.3 : 64.2; if (/Android/.test(u) && w < 500) return w / 6.6; return 44; }
@@ -132,7 +135,7 @@ const GIFT = {
   jump: () => ({ to: 81, at: 81, name: '점퍼루', find: '피셔프라이스 점퍼루', tag: '81cm 전까지', ico: ICO.jump, late: age >= monthAt(81) }) };
 if (GIFT[link.get('g')]) gift = link.get('g');
 // 수첩에 적어 둔 아기 me, 문틀에 남은 지난번 키 mark, 선물하는 날 on
-let me = null, mark = null, on = null, hello = '', chosen = false; // chosen: 사이즈나 옷을 직접 골랐는지
+let me = null, mark = null, on = null, hello = '', chosen = given && SIZES.includes(+link.get('s')) && !!WEAR[link.get('w')]; // chosen: 사이즈나 옷을 직접 골랐는지
 // 선물 받은 사람이 연 링크인지. 보낸 사람이 고른 옷이 담겨 있다
 const got = () => given && !me && gift === 'cloth' && link.has('s') && link.get('b') === iso(birth) && +link.get('s') === size && link.get('w') === wear;
 const saved = () => shelf.read().filter(b => date(b.b)), marks = {}, day = () => on ? on.date : today();
@@ -143,20 +146,24 @@ function take(b) {
   hello = b.at !== iso(today()) && up > .15 ? `${b.n}, ${md(new Date(b.at + 'T00:00'))}보다 ${up.toFixed(1)}cm쯤 컸을 거예요` : '';
   keep({ ...b, h: cm, at: iso(today()) });
 }
+const save = () => { chosen = true; if (me) keep({ ...me, s: size, w: wear }); }; // 고른 옷을 수첩에 적는다
 const keep = b => { me = b; return shelf.write([b, ...shelf.read().filter(x => x.n !== b.n || x.b !== b.b)]); };
 const state = g => g.from && h < g.from ? 'before' : g.to && h >= g.to ? 'after' : 'fit';
 const says = () => gift === 'cloth' && AI?.cloth.says[size] || [];
 // 처음 보이는 벽에 AI 답을 모아 적는다. 다른 글씨와 겹칠 자리면 적지 않는다
 function ask(f, g) {
   if (gift !== 'cloth' || !AI) return '';
-  const a = says(), px = n => 52 + 23.5 * n, yes = AI.cloth.named[size], all = a.reduce((t, x) => t + x.n, 0);
+  const a = says(), px = n => 46 + .2 * ppc + 23.6 * n, yes = AI.cloth.named[size], all = a.reduce((t, x) => t + x.n, 0);
   let line = !yes ? [SAY.nobody(size)] : a.some(x => !x.month) ? [`AI 답 ${yes}개는 ${size}${size % 10 ? '를' : '을'} 권했고`, `${a[0].n}개는 신생아 옷이래요`] : [`AI 답 ${yes}개가 권한 ${size},`, ...(a.length ? [`언제부터인지 말한 ${all}개는`, ...a.map(x => `${x.text} ${x.n}개`)] : [])];
-  if (got()) line = [`앞으로 ${grow1().toFixed(1)}cm 더 자라면`, '이 옷이 딱 맞아요']; // 자가 실물 크기라 옆의 빨간 띠도 진짜 그 길이다
-  if (rest() < px(line.length)) line = a.length > 1 ? [`${size}${size % 10 ? '를' : '을'} 언제부터 입는지`, `AI 답 ${all}개가 ${a.length}가지로 갈려요`] : line; // 낮은 화면
+  if (got() && !grow1() && plan.run.days >= ENOUGH) line = ['선물 받은 이 옷,', '지금 딱 맞아요'];
+  if (got() && grow1()) line = [`${grow1().toFixed(1)}cm 더 자라면`, '이 옷이 딱 맞아요']; // 자가 실물 크기라 옆의 빨간 띠도 진짜 그 길이다
+  const tight = () => rest() - px(line.length) < (low() ? 4 : 58); // 위로 넘치거나 ‘자 맞추기’ 단추에 닿는다
+  if (tight() && a.length > 1 && !got()) line = [`${size}${size % 10 ? '를' : '을'} 언제부터 입는지`, `AI 답이 ${a.length}가지예요`]; // 낮은 화면
   const lo = base + 46 / ppc + .2, hi = base + px(line.length) / ppc, busy = c => c > lo - .2 && c < hi + .6;
-  return rest() < px(line.length) || busy(g.at) || a.some(x => busy(cmAt(x.month))) ? '' : `<span class="ask" style="left:${f + 9}px;top:${(TOP - lo) * ppc}px">${line.join('<br>')}</span>`;
+  return tight() || busy(g.at) || a.some(x => busy(cmAt(x.month))) ? '' : `<span class="ask" style="left:${f + 9}px;top:${(TOP - lo) * ppc}px">${line.join('<br>')}</span>`;
 }
-const grow1 = () => cmAt(plan.run.month) - base; // 이 옷이 제철에 맞을 때까지 더 자랄 길이
+const grow1 = () => plan.run.days < ENOUGH || cmAt(plan.run.month) - base < .05 ? 0 : cmAt(plan.run.month) - base; // 이 옷이 제철에 맞을 때까지 더 자랄 길이. 이미 맞거나 작아졌으면 0
+const low = () => rest() < 200;
 const MISS = {}, misses = y => MISS[`${y} ${size} ${wear}`] ??= joined(misfit(size, wear, y));
 function build() {
   plan = gift === 'cloth' ? { run: run(birth, size, wear, age), pick: pick(birth, wear, age) } : null;
@@ -166,17 +173,19 @@ function build() {
   $('frame').style.cssText = `width:${f}px;height:${tall}px`;
   $('frame').innerHTML = `<svg width="${f - 5}" height="${tall}"><path d="${d}" stroke="#14302c" stroke-width="1"/>${t}</svg>` + NOTES.filter(([m]) => !mark || Math.abs(cmAt(m) - mark.h) * ppc > 24).map(([m, s]) => `<span class="note" style="top:${(TOP - cmAt(m)) * ppc}px">${s}</span>`).join('') +
     says().map(a => `<span class="ai" style="left:${f - 5}px;top:${(TOP - cmAt(a.month)) * ppc}px">AI 답 ${a.n}개<br>${a.text} ${size}</span>`).join('') + ask(f, g) +
-    (mark ? `<span class="mark" style="top:${(TOP - mark.h) * ppc}px">${+mark.at.slice(5, 7)}/${+mark.at.slice(8)} 키</span>` : '');
-  $('tags').innerHTML = (gift === 'cloth' ? `<div class="zone" style="left:${f - 7}px;top:${(TOP - g.to) * ppc}px;height:${(g.to - g.from) * ppc}px"></div>` : '') + (got() && grow1() > 0 ? `<div class="gap" style="left:${f - 7}px;top:${(TOP - base - grow1()) * ppc}px;height:${grow1() * ppc}px"></div>` : '') +
+    (mark ? `<span class="mark" id="mark" style="top:${(TOP - mark.h) * ppc}px">${+mark.at.slice(5, 7)}/${+mark.at.slice(8)} 키</span>` : '');
+  $('tags').innerHTML = (gift === 'cloth' ? `<div class="zone" style="left:${f - 7}px;top:${(TOP - g.to) * ppc}px;height:${(g.to - g.from) * ppc}px"></div>` : '') + (got() && grow1() ? `<div class="gap" style="left:${f - 7}px;top:${(TOP - base - grow1()) * ppc}px;height:${grow1() * ppc}px"></div>` : '') +
     `<div class="tag" id="tag" style="left:${f - 5}px;top:${(TOP - g.at) * ppc}px"><i></i><b><svg viewBox="0 0 48 48">${g.ico}</svg><span>${g.name}<span>${g.tag}</span></span></b></div>`;
   const kw = kidW(); $('kid').style.width = kw + 'px'; $('kid').style.left = f + (W - f) * .7 - kw / 2 + 'px';
-  $('book').style.left = f - 5 + 'px'; $('fitbtn').style.left = f + 8 + 'px'; was = undefined; draw();
+  $('book').style.left = f - 5 + 'px';  was = undefined; draw();
+  const b = $('fitbtn'); b.hidden = false; b.style.left = f + 8 + 'px'; b.classList.toggle('down', low()); b.hidden = low() && $('go').offsetLeft < f + 14 + b.offsetWidth; // 낮은 화면에서는 아래로 내리고, 자리가 없으면 뺀다. 글 속에도 같은 단추가 있다
 }
 function draw() {
   $('world').style.transform = $('tags').style.transform = `translateY(${rest() - (TOP - cam) * ppc}px)`;
   const y = Y(h), d = now(), s = seasonOf(d), g = GIFT[gift](), st = state(g);
   $('kid').style.transform = `translateY(${y}px)`; $('book').style.transform = `translateY(${y - 46}px)`;
   const ty = Y(g.at), low = ty > y - 70 && ty < y + 26 || st === 'fit' && ty < 28 && gift !== 'jump'; $('tag').style.transform = `translateY(calc(-50% + ${low ? y + 28 - ty : 0}px))`; $('tag').classList.toggle('low', low);
+  if ($('mark')) { const under = moved ? 0 : Math.max(0, Y(mark.h) + 26 - H); $('mark').style.transform = `translateY(${-under}px)`; $('mark').classList.toggle('under', under > 0); } // 화면 아래로 벗어나면 맨 아래에 적어 둔다
   $('num').textContent = h.toFixed(1) + 'cm'; S.setAttribute('aria-valuenow', h.toFixed(1)); S.setAttribute('aria-valuetext', `${h.toFixed(1)}센티미터, ${ym(d)}, ${s}`);
   if (sky !== s) { sky = s; $('sky').innerHTML = SKY[s]; } $('when').textContent = moved ? ym(d) : '위로 밀어요';
   $('h1x').style.display = h < 58 ? '' : 'none'; $('h2x').style.display = h >= 58 && h < 76 ? '' : 'none'; $('h3x').style.display = h >= 76 ? '' : 'none';
@@ -214,20 +223,21 @@ function say(d, s, g, st) {
   if (first && !given) return; // 답을 읽는 동안에는 첫 HTML 에 적힌 글을 그대로 둔다
   if ($('msg').textContent !== m) $('msg').textContent = m;
   const tiny = gift === 'cloth' && st === 'fit' && says().find(a => !a.month);
-  const next = me && nextGift(birth, today()), r = me && chosen && plan?.run, wait = r && r.days >= ENOUGH && Math.max(0, Math.round((dayAt(birth, r.month) - today()) / 864e5));
+  const next = me && nextGift(birth, today()), r = me?.s === size && me.w === wear && plan?.run, wait = r && r.days >= ENOUGH && Math.max(0, Math.round((dayAt(birth, r.month) - today()) / 864e5));
   $('sub').textContent = moved && plan?.miss && st === 'fit' ? `${plan.miss.map(d => `${d.getMonth() + 1}/${d.getDate()}`).join('~')}생은 대개 제철에 한 달도 못 입어요.`
     : moved && tiny ? `AI 답 ${tiny.n}개는 ${size}${size % 10 ? '를' : '을'} 신생아 옷이라고 했어요.`
     : moved ? `${ym(d)}, ${mo < .5 ? '갓 태어난 때예요' : '생후 ' + Math.round(mo) + '개월쯤이에요'}.`
     : on ? `${on.name}은 ${md(on.date)}, 그날 키 ${h.toFixed(1)}cm쯤에서 시작해요.`
     : wait > 0 ? `${size} ${wear}은 ${wait}일 뒤부터${next ? `, ${next.name}은 ${until(next.date, today())}` : ' 맞아요'}.`
-    : got() && grow1() > 0 ? `앞으로 ${grow1().toFixed(1)}cm 남았어요. 빨간 책을 위로 밀어 보세요.`
+    : wait === 0 ? `골라 둔 ${size} ${wear}, 지금 입을 때예요.${next ? ` ${next.name}은 ${until(next.date, today())}.` : ''}`
+    : got() && grow1() ? `앞으로 ${grow1().toFixed(1)}cm 남았어요. 빨간 책을 위로 밀어 보세요.`
     : next ? `다음 선물은 ${next.name}, ${md(next.date)}이에요. ${until(next.date, today())}.`
     : given ? (age ? `지금 ${GROW.k === 1 ? '보통 ' : ''}키 ${h.toFixed(1)}cm에서 시작해요.` : '태어난 날의 키 50cm에서 시작해요.') : '예로 든 아기예요. 빨간 책을 1cm 밀면 1cm 자라요.';
   if ($('go').textContent !== go) $('go').textContent = go;
   clearTimeout(quiet); quiet = setTimeout(() => { $('said').textContent = `${m} ${$('sub').textContent}`; }, 700); // 읽어 주는 말은 움직임이 멈춘 뒤에 한 번만
 }
 function fall(g) { const e = document.createElement('div'); e.className = 'fall'; e.style.cssText = `left:${fw() + 4}px;top:${Y(g.at) + 24}px`; e.innerHTML = `<svg viewBox="0 0 48 48">${g.ico}</svg>`; e.onanimationend = () => e.remove(); S.append(e); }
-const set = v => { h = Math.min(HI, Math.max(Math.min(LO, base), Math.round(v * 100) / 100)); if (Y(h) < 60) cam = h - (rest() - 60) / ppc; draw(); };
+const set = v => { h = Math.min(Math.max(HI, base), Math.max(Math.min(LO, base), Math.round(v * 100) / 100)); if (Y(h) < 60) cam = h - (rest() - 60) / ppc; draw(); };
 const start = () => { moved = true; first = false; hello = ''; S.classList.remove('idle'); };
 const stop = () => { cancelAnimationFrame(raf); clearTimeout(hold); skip = null; };
 function settle() { cancelAnimationFrame(raf); if (R.matches) { cam = h; draw(); return; } const a = cam, t0 = performance.now(), f = t => { const k = Math.min(1, (t - t0) / 380); cam = a + (h - a) * (1 - (1 - k) ** 3); draw(); if (k < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
@@ -250,7 +260,7 @@ function born() { stop(); age = ageAt(birth, day()); h = base = Math.round(cmAt(
 function greet() { if (!hello || !mark || R.matches) return; const to = h, a = mark.h, t0 = performance.now() + 500, f = t => { const k = Math.min(1, Math.max(0, (t - t0) / 1600)); h = a + (to - a) * (1 - (1 - k) ** 3); cam = Math.min(h, seat()); draw(); if (k < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
 // 글 속 달력 띠에 이 아기 생일을 꽂는다
 function pin() { const d = (new Date(2026, birth.getMonth(), birth.getDate()) - new Date(2026, 0, 1)) / 864e5 / 3.65; for (const e of document.querySelectorAll('.pin')) { e.style.cssText = `left:${d}%;--d:${d}%`; e.hidden = false; } }
-function options() { stop(); first = false; if (!moved) { h = base; cam = seat(); } if (me && chosen) keep({ ...me, s: size, w: wear }); show(); }
+function options() { stop(); first = false; if (!moved) { h = base; cam = seat(); } show(); }
 function show() {
   for (const b of $('gifts').children) b.setAttribute('aria-pressed', b.dataset.g === gift);
   $('size').hidden = $('wear').hidden = gift !== 'cloth'; $('fact').hidden = gift === 'cloth';
@@ -266,7 +276,7 @@ $('birth').onblur = e => { if (!date(e.target.value)) e.target.value = iso(birth
 $('tall').onchange = e => { const v = +e.target.value, k = v / (cmAt(age) / GROW.k); if (v && !(k > .85 && k < 1.15)) { e.target.value = ''; return notice(SAY.oddtall); }
   notice(...calm); GROW.k = v ? k : 1; hello = ''; born(); if (me) { keep({ ...me, k: GROW.k, h, at: iso(today()) }); mark = marks[me.n + me.b] = { h, at: iso(today()) }; cam = h; } build(); };
 for (const b of $('gifts').children) { b.querySelector('svg').innerHTML = ICO[b.dataset.g] || ICO[wear]; b.onclick = () => { gift = b.dataset.g; hello = ''; moved = false; S.classList.add('idle'); options(); }; }
-$('size').onchange = e => { size = +e.target.value; chosen = true; hello = ''; options(); }; $('wear').onchange = e => { wear = e.target.value; chosen = true; hello = ''; options(); };
+$('size').onchange = e => { size = +e.target.value; save(); hello = ''; options(); }; $('wear').onchange = e => { wear = e.target.value; save(); hello = ''; options(); };
 const grown = m => cmAt(m) + .05;
 $('go').onclick = () => { if (skip) return skip(); const g = GIFT[gift](), st = state(g), mo = monthAt(h);
   if (g.late) { gift = 'cloth'; moved = false; options(); return; }
@@ -277,15 +287,15 @@ $('go').onclick = () => { if (skip) return skip(); const g = GIFT[gift](), st = 
       return grow(stopAt || end, end);
     }
     if (!ok && !plan.pick) return buy(true);
-    if (!ok) { size = plan.pick; chosen = true; options(); return grow(grown(plan.run.month)); }
+    if (!ok) { size = plan.pick; save(); options(); return grow(grown(plan.run.month)); }
   } else if (gift === 'jump' ? st === 'fit' : st === 'before') return grow((gift === 'jump' ? g.to : g.from) + .1);
   gift === 'cloth' ? buy() : note(); };
 function note() { const { name, find } = GIFT[gift](); $('findone').hidden = !find; if (find) { $('findone').href = search(find); $('findone').textContent = `네이버에서 ${name} 찾기`; }
-  $('text').value = letter(); $('copied').textContent = ''; $('tobook').hidden = !!me; $('linknote').hidden = $('share').hidden; $('note').showModal(); }
+  $('text').value = letter(); $('copied').textContent = ''; $('tobook').hidden = !!me; $('note').showModal(); }
 // 살 옷 고르기. 많이 꼽힌 곳을 보여 주고, 사이즈를 넣은 검색으로 잇는다
 let big = false;
-function buy(more = false) { big = more; const z = more ? 100 : size, shops = AI?.brands.slice(0, 6).sort((a, b) => (b.name === BRAND) - (a.name === BRAND)); if (!more) { chosen = true; if (me) keep({ ...me, s: size, w: wear }); }
-  $('bt').textContent = `${z} ${wear} 고르기`; $('fitline').textContent = more ? `이 아기가 ${wear}을 입을 때는 90도 작아요. 95나 100을 보고, 사기 전에 키를 한 번 더 물어보세요.` : `상품 사이즈표에서 키 ${z - 2.5}~${z + 2.5}cm인지 보고 고르세요. 넉넉하게 입히는 집이면 ${z + 5}도 함께 보세요.`; $('tonote').hidden = more;
+function buy(more = false) { big = more; const z = more ? 100 : size, shops = AI?.brands.slice(0, 6).sort((a, b) => (b.name === BRAND) - (a.name === BRAND)); if (!more) save();
+  $('bt').textContent = `${z} ${wear} 고르기`; $('fitline').textContent = more ? SAY.bigger(wear) : `상품 사이즈표에서 키 ${z - 2.5}~${z + 2.5}cm인지 보고 고르세요. 넉넉하게 입히는 집이면 ${z + 5}도 함께 보세요.`; $('tonote').hidden = more;
   $('shops').innerHTML = AI ? shops.map(b => `<li><b>${b.name}</b><a href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(b.slug)}">AI 답 ${b.hit}개</a><a class="find" target="_blank" rel="noopener" href="${shop(z, wear, b.name)}" aria-label="${b.name} ${z} ${wear} 찾기">찾기</a></li>`).join('') : '';
   const tall = shops?.filter(b => BY_HEIGHT.includes(b.name)).map(b => b.name).join(', ');
   $('shopnote').innerHTML = AI ? `<a href="https://www.genrank.com/ko-kr/q/${AI.cloth.slug}">GenRank 질문</a>의 답 ${AI.cloth.total}개(${week(AI.last)}까지)에서 많이 나온 여섯 곳이에요. 품질이나 판매 순위가 아니에요.${tall ? ` 2014년 조사에서 키를 사이즈로 쓴 곳: ${tall}.` : ''}` : broken ? SAY.noshop : SAY.shopwait;
@@ -295,7 +305,7 @@ $('tonote').onclick = () => { $('buy').close(); note(); };
 // 선물을 꺼낼 날(생후 개월)
 const open = () => Math.max(age, gift === 'cloth' ? plan.run.month : { mini: monthAt(53), duplo: 18, jump: 4 }[gift]);
 function letter() {
-  const m = open(), at = ym(dayAt(birth, m)), left = cmAt(m) - cmAt(age), soon = left > .4, hi = on ? `${on.name} 축하해!` : birth > today() ? '곧 만나자!' : age < 3 ? '세상에 온 걸 축하해!' : '벌써 이만큼 컸구나!';
+  const m = open(), at = ym(dayAt(birth, m)), left = cmAt(m) - base, soon = left > .4, hi = on ? `${on.name} 축하해!` : birth > today() ? '곧 만나자!' : age < 3 ? '세상에 온 걸 축하해!' : '벌써 이만큼 컸구나!';
   if (gift === 'cloth') return `${hi}\n\n이 ${wear}은 ${size} 사이즈야. ` + (soon ? `${at}에 꺼내 입으면 딱 맞을 거야.\n\n앞으로 ${left.toFixed(1)}cm만 더 자라렴!` : '지금 네 키에 딱 맞을 거야.\n\n입고 신나게 놀자!');
   if (gift === 'mini') return `${hi}\n\n이 아기띠는 키 53cm, 몸무게 3.2kg부터 쓸 수 있대. ` + (soon ? `${at}쯤이면 폭 안겨 있겠지?\n\n조금만 더 자라렴!` : '이제 폭 안겨서 같이 나가자!');
   if (gift === 'duplo') return `${hi}\n\n이 블록은 18개월부터 쓰는 거래. ` + (soon ? `${at}에 꺼내서 같이 쌓자.\n\n그때까지 쑥쑥 자라렴!` : '이제 같이 쌓을 수 있겠다!');
@@ -307,7 +317,9 @@ $('cal2').onclick = () => { const d = dayAt(birth, open()), what = gift === 'clo
   download([{ id: `${iso(birth)}-${gift}-${size}`, date: d, title: `선물한 ${what} 꺼낼 때`, note: '지금 키를 한 번 물어보세요.', alarm: 'PT9H' }], '선물-꺼내는-날');
   $('copied').textContent = `${d.getFullYear()}년 ${md(d)}로 달력 파일을 만들었어요. 열면 달력에 들어가고, 그날 아침 9시에 알려 줘요. ${SAY.nofile}`; };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('text').value); $('copied').textContent = '복사했어요. 카카오톡에 붙여 넣으세요.'; } catch { $('text').select(); $('copied').textContent = '자동 복사가 막혀 있어요. 글을 길게 눌러 복사하세요.'; } };
-if (navigator.share) { $('share').hidden = false; $('share').onclick = () => navigator.share({ text: $('text').value, url: deep({ g: gift, s: size, w: wear }) }).catch(() => {}); }
+const gone = () => deep({ g: gift, s: size, w: wear, ...(GROW.k !== 1 && { k: GROW.k.toFixed(4) }) });
+if (navigator.share) $('share').onclick = () => navigator.share({ text: $('text').value, url: gone() }).catch(() => {});
+else { $('share').textContent = '링크 복사'; $('share').onclick = async () => { try { await navigator.clipboard.writeText(gone()); $('copied').textContent = '받는 사람이 열 링크를 복사했어요.'; } catch { $('text').value += `\n\n${gone()}`; $('copied').textContent = '자동 복사가 막혀 있어서 쪽지 끝에 링크를 붙였어요.'; } }; }
 // 아기 수첩
 const safe = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
 function diary(say = '') {
@@ -318,12 +330,12 @@ function diary(say = '') {
 $('bookbtn').onclick = () => diary(); $('tobook').onclick = () => { $('note').close(); diary(); };
 $('add').onsubmit = e => { e.preventDefault(); const n = $('newname').value.trim(), b = date($('newbirth').value);
   if (!n) { $('dmsg').textContent = '부를 이름을 적어 주세요.'; return; } if (!b) { $('dmsg').textContent = '두 돌 전 아기와 열 달 안의 예정일까지 적을 수 있어요.'; return; }
-  const k = given && iso(b) === iso(birth) ? GROW.k : 1; GROW.k = k; const ok = keep({ n, b: iso(b), k, h: Math.round(cmAt(ageAt(b, today())) * 10) / 10, at: iso(today()), ...(chosen && { s: size, w: wear }) });
-  take(me); born(); show(); diary(ok ? `${n}, 수첩에 적어 뒀어요. 다음에 열면 그새 얼마나 컸을지 보여 드려요.` : '이 브라우저가 저장을 막고 있어요. 이 화면을 닫으면 사라져요.'); };
+  const k = given && iso(b) === iso(birth) ? GROW.k : 1; GROW.k = k; const ok = keep({ n, b: iso(b), k, h: Math.round(cmAt(ageAt(b, today())) * 10) / 10, at: iso(today()), ...(chosen && iso(b) === iso(birth) && { s: size, w: wear }) });
+  take(me); born(); show(); diary(ok ? `${n}, 수첩에 적어 뒀어요. 다음에 열면 그새 얼마나 컸을지 보여 드려요.` : SAY.nosave); };
 $('babies').onclick = e => { const t = e.target.closest('button'), b = t && shelf.read()[t.dataset.i]; if (!b) return;
   if (t.dataset.do === 'drop') { shelf.write(shelf.read().filter(x => x.n !== b.n || x.b !== b.b)); if (me && me.n === b.n && me.b === b.b) { me = mark = on = null; hello = ''; born(); show(); } diary(`${b.n}, 수첩에서 지웠어요.`); return $('dt').focus(); }
   const d = date(b.b), g = nextGift(d, today());
-  if (t.dataset.do === 'ring') { download(giftDays(d).filter(x => x.date >= today()).map(x => ({ id: `${b.b}-${encodeURIComponent(b.n + x.name)}`, date: x.date, title: `${b.n} ${x.name} 선물 고르기`, note: `${md(x.date)}이 ${x.name}이에요. 그날 키에 맞는 사이즈를 보세요.`, url: `${home()}#${new URLSearchParams({ b: b.b, n: b.n, h: b.h, at: b.at })}`, alarm: '-P6DT15H' })), '아기-선물-날'); $('dmsg').textContent = `달력 파일을 만들었어요. 열면 달력에 들어가고, 선물 날마다 일주일 전 아침 9시에 알려 줘요. ${SAY.nofile}`; return; }
+  if (t.dataset.do === 'ring') { download(giftDays(d).filter(x => x.date >= today()).map(x => ({ id: `${b.b}-${encodeURIComponent(b.n + x.name)}`, date: x.date, title: `${b.n} ${x.name} 선물 고르기`, note: `${md(x.date)}이 ${x.name}이에요. 그날 키에 맞는 사이즈를 보세요.`, url: `${home()}#${new URLSearchParams({ b: b.b, n: b.n, h: b.h, at: b.at, k: b.k || 1, ...(b.s && { s: b.s, w: b.w }) })}`, alarm: '-P6DT15H' })), '아기-선물-날'); $('dmsg').textContent = `달력 파일을 만들었어요. 열면 달력에 들어가고, 선물 날마다 일주일 전 아침 9시에 알려 줘요. ${SAY.nofile}`; return; }
   take(b); if (t.dataset.do === 'gift') { on = g; hello = ''; gift = 'cloth'; mark = null; if (!chosen) size = pick(d, wear, ageAt(d, g.date)) || size; } born(); show(); $('diary').close(); greet(); };
 // GenRank 답을 센 숫자를 부른다. 늦으면 늦다고, 못 부르면 못 불렀다고 화면에 띄우고 다시 부르게 한다
 let calm = ['']; // 평소에 떠 있을 알림
@@ -341,12 +353,12 @@ async function load() {
 $('again').onclick = load;
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
 const card = () => $('card').style.width = 5.398 * $('ppc').value + 'px';
-$('fitbtn').onclick = () => { $('ppc').value = ppc; card(); $('cal').showModal(); }; $('ppc').oninput = card;
+for (const e of [$('fitbtn'), ...document.querySelectorAll('.fit')]) e.onclick = () => { $('ppc').value = ppc; card(); $('cal').showModal(); }; $('ppc').oninput = card;
 $('calok').onclick = () => { ppc = +$('ppc').value; try { localStorage.ppc = ppc; } catch {} $('cal').close(); build(); };
 new ResizeObserver(() => { W = S.clientWidth; H = S.clientHeight; if (!moved) cam = Math.min(h, seat()); build(); }).observe(S);
 { const key = link.get('b'), n = (link.get('n') || '').slice(0, 8), old = saved().find(b => b.b === key && (!n || b.n === n));
   // 달력 알림 속 링크에는 이름과 적은 날의 키가 들어 있어서, 휴대폰이 수첩을 지웠어도 이어진다
-  const b = !date(key) ? !START && saved()[0] : link.has('s') ? null : old || (n && +link.get('h') > 0 && /^\d{4}-\d\d-\d\d$/.test(link.get('at')) && { n, b: key, k: 1, h: +link.get('h'), at: link.get('at') }); if (b) take(b); }
+  const b = !date(key) ? !START && saved()[0] : link.has('s') && !n ? null : old || (n && +link.get('h') > 0 && /^\d{4}-\d\d-\d\d$/.test(link.get('at')) && { n, b: key, k: rate(link.get('k')), h: +link.get('h'), at: link.get('at'), ...(chosen && { s: size, w: wear }) }); if (b) take(b); }
 W = S.clientWidth; H = S.clientHeight; born(); show(); greet(); load();
 // 열어 둔 채 날이 바뀌었거나, 같은 창에서 다른 링크로 왔으면 새로 그린다
 const opened = iso(today()); document.addEventListener('visibilitychange', () => { if (!document.hidden && iso(today()) !== opened) location.reload(); });

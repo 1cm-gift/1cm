@@ -39,7 +39,7 @@ function year(z) {
 }
 const fact80 = `70, 80 같은 치수로 사이즈를 권한 AI 답 ${C.sized}개 ${C.named[80] === C.sized ? '모두에' : `가운데 ${C.named[80]}개에`} 80이 들어 있어요`
 const FACT = `<h2 id="eighty">AI가 권한 80, 생일에 따라 철이 어긋나요</h2>
-<p>‘${C.ask}’에 나온 답 ${C.total}개를 읽었어요. <b>${fact80}.</b> 개월로만 권한 답은 빼고 셌어요. ${from(C)}</p>
+<p>‘${C.ask}’에 나온 답 ${C.total}개를 읽었어요. <b>${fact80}.</b> 개월로만 권한 답과, 70이나 75를 금방 작아지는 신생아 옷이라고만 한 답은 빼고 셌어요. ${from(C)}</p>
 <p>한국 아기에게 개월마다 가장 많은 키로, ${Y}년 생일 365개를 하나씩 넣어 봤어요. <b>${tell(miss[80]['여름옷'])}에 태어난 아기는 80 여름옷을 여름에 한 달도 못 입어요.</b> 365일 가운데 ${days(miss[80]['여름옷'])}일이에요. 80 겨울옷은 ${tell(miss[80]['겨울옷'])}에 태어난 아기가 그래요. 여름옷도 겨울옷도 제철에 맞는 생일은 1년에 ${both(80)}일뿐이에요.</p>
 ${year(80)}
 <p>계절을 따지라고 한 답은 ${C.season}개예요. 그 계절이 언제인지는 아기마다 스스로 계산해야 해요. ${from(C)}</p>`
@@ -119,8 +119,8 @@ ${[weekly, (home || p.ask) && FACT, home && byMonth, p.ask && split, !p.gift && 
 <li><b>베이비뵨 미니:</b> <a href="https://a.storyblok.com/f/187315/x/0301cfadea/2676a-bc-mini_om_us_print.pdf">제조사 설명서(영어)</a></li>
 <li><b>레고 듀플로:</b> <a href="https://www.lego.com/en-hk/themes/duplo/about">레고 안내(영어)</a></li>
 <li><b>점퍼루:</b> <a href="https://service.mattel.com//instruction_sheets/K6070pr-0822.pdf">피셔프라이스 설명서(영어)</a>. 모델마다 다를 수 있어요.</li>` : ''}
-<li><b>실물 크기:</b> 문틀의 자만 실물 크기예요. ‘자 맞추기’로 맞추면 더 정확해요.</li>
-<li><b>이름과 태어난 날:</b> 수첩에 적으면 이 휴대폰에만 저장해요. 쪽지를 ‘보내기’로 보낼 때는 태어난 날이 링크에 담겨 받는 사람에게 가요.</li>
+<li><b>실물 크기:</b> 문틀의 자만 실물 크기예요. <button class="fit">자 맞추기</button>로 맞추면 더 정확해요.</li>
+<li><b>이름과 태어난 날:</b> 수첩에 적으면 이 휴대폰에만 저장해요. 선물 쪽지에서 링크를 보내면 태어난 날과, 넣었다면 키도 링크에 담겨 받는 사람에게 가요.</li>
 </ul>
 <p>물건을 쓰기 전에는 키만 보지 말고 몸무게, 목 가누기, 가진 제품의 설명서를 함께 보세요.</p>
 <footer>출처: GenRank.com. 글꼴 IBM Plex Sans KR, 나눔손글씨 펜(SIL OFL). 그림은 이 서비스를 위해 그린 SVG예요.</footer>`

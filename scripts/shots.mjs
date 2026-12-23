@@ -31,7 +31,7 @@ const og = part => chrome(async p => { // 공유 그림은 셋으로 나눠 동�
       await p.run(`document.getElementById('tonote').click()`); await p.sleep(300); writeFileSync('shots/6-note.png', await p.shot())
     } else { await p.run(`document.getElementById('go').click()`); await p.sleep(5800); writeFileSync(`shots/w${w}.png`, await p.shot()) }
   }
-  // 스물여덟 쪽 모두, 가장 좁은 폭에서 글까지 넘치지 않는지
+  // 모든 쪽을, 가장 좁은 폭에서 글까지 넘치지 않는지
   await p.size(320, 568, 2, true); const wide = []
   for (const g of pages) { await p.open(HOME + encodeURI(g.path)); const o = await p.run(`(()=>{const a=document.querySelector('article').getBoundingClientRect();return Math.max(document.documentElement.scrollWidth-innerWidth,...[...document.querySelectorAll('article *')].filter(e=>!e.closest('.over')).map(e=>Math.round(e.getBoundingClientRect().right-innerWidth)))})()`); if (o > 0) wide.push(`${g.path || '첫 쪽'} ${o}px`) }
   console.log('320 폭에서 넘친 쪽:', wide.length ? wide.join(', ') : '없음')
