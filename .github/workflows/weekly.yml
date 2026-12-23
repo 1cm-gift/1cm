@@ -1,0 +1,24 @@
+# 날마다 아침(한국 시간)에 새 주 답이 나왔는지 보고, 나왔으면 숫자를 다시 세어 올린다.
+# 저장소 비밀값 GENRANK_API_KEY 가 있어야 돌아간다.
+name: weekly
+on:
+  schedule: [{ cron: '10 0 * * *' }]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: node scripts/update.mjs
+        env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
+      - run: node site/build.mjs
+      - run: |
+          git add site/facts.json docs
+          git diff --cached --quiet && exit 0
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git commit -m "새 주 답으로 숫자 갱신"
+          git push
