@@ -24,7 +24,7 @@ export function run(birth, size, wear, since = 0) {
   }
   return most;
 }
-// 권하는 사이즈: 제철에 한 달 넘게 맞는 것 가운데 가장 먼저 입는 것
+// 권하는 사이즈: 제철에 한 달 이상 맞는 것 가운데 가장 먼저 입는 것
 export const pick = (birth, wear, since = 0) => SIZES.map(s => [s, run(birth, s, wear, since)]).filter(([, r]) => r.days >= ENOUGH).sort((x, y) => x[1].month - y[1].month)[0]?.[0];
 export const wears = (birth, size, since = 0) => Object.keys(WEAR).map(w => [w, run(birth, size, w, since)]).filter(([, r]) => r.days >= ENOUGH).sort((x, y) => x[1].month - y[1].month).map(([w]) => w).join(', ') || '계절이 바뀌는 때라 짧게 입어요';
 export const ym = d => `${d.getFullYear()}년 ${d.getMonth() + 1}월`;
@@ -33,3 +33,20 @@ export const when = (birth, size) => span(dayAt(birth, fits(size).a), dayAt(birt
 export const cell = t => t.replace(/[^~]+/g, '<span class="k">$&</span>').replace('~', '~<wbr>');
 export const rows = (birth, since = 0) => [60, 65, ...SIZES].filter(s => fits(s).b > since).map(s =>
   `<tr><th scope="row">${s}</th><td>${cell(when(birth, s))}</td><td>${BAND[s]}개월</td><td>${wears(birth, s, since)}</td></tr>`).join('');
+export const md = d => `${d.getMonth() + 1}월 ${d.getDate()}일`;
+export const iso = d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+// 그해에 태어난 날 하루하루를 넣어 보고, 그 옷을 제철에 한 달(ENOUGH)도 못 입는 생일을 [첫날, 끝날] 묶음으로 준다. 평균 키로 센다
+export function misfit(size, wear, year) {
+  const k = GROW.k, out = []; let cur; GROW.k = 1;
+  for (let d = new Date(year, 0, 1); d.getFullYear() === year; d = new Date(year, d.getMonth(), d.getDate() + 1))
+    if (run(d, size, wear).days >= ENOUGH) cur = null; else if (cur) cur[1] = d; else out.push(cur = [d, d]);
+  GROW.k = k; return out;
+}
+// 12월에서 1월로 이어지는 묶음은 하나로 잇는다
+export const joined = s => s.length > 1 && iso(s[0][0]).endsWith('01-01') && iso(s.at(-1)[1]).endsWith('12-31') ? [[s.at(-1)[0], s[0][1]], ...s.slice(1, -1)] : s;
+export const inside = (d, [a, b]) => a <= b ? d >= a && d <= b : d >= a || d <= b;
+// 2014년 조사(한국의류산업학회지 16권 1호, 시판 유아동복 치수체계에 관한 연구, 표 1)에서 키를 사이즈로 쓴 브랜드
+export const BY_HEIGHT = ['밍크뮤', '블루독 베이비', '압소바', '타티네 쇼콜라'];
+// 사이즈와 옷만 넣어 네이버에서 찾는다. 태어난 날이나 이름은 넣지 않는다
+export const search = q => 'https://search.naver.com/search.naver?query=' + encodeURIComponent(q);
+export const shop = (size, wear, brand = '') => search(`${brand} 아기 ${wear} ${size}`.trim());

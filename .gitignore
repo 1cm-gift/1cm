@@ -3,7 +3,8 @@
 node_modules/
 .DS_Store
 # GenRank 답 원문은 저장소에 올리지 않는다
-data/
-prototype/
+/data/
+/prototype/
 scripts/explore/
-video/
+/video/
+shots/state-*.png
