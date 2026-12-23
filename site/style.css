@@ -38,6 +38,7 @@ button,select{cursor:pointer}
 .ai{position:absolute;font:21px/.95 "Nanum Pen Script",cursive;color:var(--pen);white-space:nowrap;padding:3px 0 0 14px;border-top:2px solid}
 .ask{position:absolute;font:21px/1.12 "Nanum Pen Script",cursive;color:var(--pen);transform:translateY(-100%);white-space:nowrap}
 .mark{position:absolute;left:0;width:100%;border-top:2px solid var(--red);padding-left:7px;font:20px/1 "Nanum Pen Script",cursive;color:#a5281a;white-space:nowrap}
+.idle .behind{visibility:hidden}
 .idle .ask{opacity:1}.ask{opacity:0;transition:opacity .3s}
 .under{border-color:transparent;font-size:17px}.under::after{content:' ↓'}
 .gap{position:absolute;width:9px;background:var(--red)}
@@ -117,6 +118,7 @@ textarea{width:100%;min-height:190px;border:0;border-radius:4px;background:#fff3
 .row .main{background:#11403a;color:#fff;border-color:#11403a}
 .wide{width:100%;min-height:48px;margin-top:10px;border-radius:8px;border:1.5px solid var(--rule);background:none;font-weight:600}
 .wide[hidden]{display:none}
+#stripmsg:not(:empty){margin:8px 0 0;font-size:14px}#stripmsg:empty{display:none}
 a.button[hidden]{display:none}
 #findall:has(+[hidden]){grid-column:1/-1}
 a.button:not([hidden]){display:flex;align-items:center;justify-content:center;margin:0;min-height:48px;border-radius:8px;border:1.5px solid var(--rule);font-weight:600;text-decoration:none}
@@ -148,3 +150,11 @@ article ul.asks{padding:0;list-style:none}
 .asks li{margin:0 0 8px}
 .asks a[aria-current]{background:var(--lit);color:#14302c;border-color:var(--lit);font-weight:600}
 .months.wide3{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+/* 종이 자를 뽑을 때만 종이에 그린다. 화면의 다른 것은 찍지 않는다 */
+#paper{display:none}
+@media print{.strip body{display:block;background:#fff}.strip body>:not(#paper){display:none!important}
+.strip #paper{display:flex;align-items:flex-start;gap:8mm;padding:11mm 12mm 0;color:#14302c;font-size:4mm;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.piece{display:block;flex:none}.how{flex:1}
+.how .face{display:block;width:34mm}.how h2{font-size:6.6mm;line-height:1.3;margin:3mm 0 1mm}.how p{margin:0}.how ol{margin:5mm 0;padding-left:5mm}.how li{margin-bottom:2mm}
+.letter{white-space:pre-line;overflow-wrap:anywhere;background:#fff3c4;border:.3mm solid #e6d48f;padding:5mm;margin-bottom:6mm}
+.size{font-size:3.4mm}.size i{display:block;width:53.98mm;height:4mm;border:.3mm solid #14302c;border-top:0;margin-bottom:2mm}.by{margin-top:6mm!important;font-size:3.4mm}}

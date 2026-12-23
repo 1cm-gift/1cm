@@ -6,7 +6,7 @@ import { week as short } from './messages.mjs'
 const SITE = 'https://1cm-gift.github.io/1cm/', GR = 'https://www.genrank.com/ko-kr'
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8'), out = new URL('../docs/', import.meta.url)
 const F = JSON.parse(readFileSync(new URL('data/genrank.json', out))), C = F.cloth, body = read('body.html'), css = read('style.css')
-const js = `{\n${['core.mjs', 'messages.mjs', 'diary.mjs', 'app.js'].map(read).join('\n').replace(/^export /gm, '')}}\n`, hash = createHash('sha1').update(js + css).digest('hex').slice(0, 8)
+const js = `{\n${['core.mjs', 'messages.mjs', 'diary.mjs', 'strip.mjs', 'app.js'].map(read).join('\n').replace(/^export /gm, '')}}\n`, hash = createHash('sha1').update(js + css).digest('hex').slice(0, 8)
 const today = new Date(F.last + 'T00:00:00'), Y = 2026 /* 철이 어긋나는 생일은 이해에 태어난 아기로 센다 */, months = Array.from({ length: 12 }, (_, i) => i + 1), KINDS = Object.keys(WEAR), FIRST = +Object.entries(C.named).sort((a, b) => b[1] - a[1])[0][0] // 처음 보여 줄 사이즈는 AI 답이 가장 많이 권한 것
 const day = s => { const [y, m, d] = s.split('-').map(Number); return `${y}년 ${m}월 ${d}일` }
 // 숫자 옆에 붙이는 출처: 그 숫자가 나온 GenRank 질문과 측정 주
@@ -129,7 +129,7 @@ function html(p) {
   const c = copy(p), url = SITE + encodeURI(p.path), img = `${SITE}og/${encodeURI(existsSync(new URL(`og/${file(p)}.png`, out)) ? file(p) : 'home')}.png`, // 새로 생긴 브랜드는 아직 그림이 없다
      up = '../'.repeat(p.path.split('/').length - 1), f = F[p.gift || 'cloth']
   const msg = { mini: `AI 답 ${F.mini.hit}개가 꼽은 신생아 아기띠, 첫날부터 쓸 수 있을까요?`, duplo: `돌 아기 블록을 물으니 AI 답 ${F.duplo.hit}개에 듀플로가 나와요. 돌에 바로 쓸까요?`, jump: `AI 답 ${F.jump.hit}개에 나온 점퍼루, 목을 가눈 뒤 언제까지 쓸까요?` }[p.gift] ?? (p.brand ? `${p.brand.name} ${c.z} 여름옷을 선물하면, 언제 입을까요?` : C.named[c.z] ? `AI가 권한 ${c.z}, 여름옷으로 선물하면 언제 입을까요?` : `친구 아기에게 ${c.z} 여름옷을 선물하면, 언제 입을까요?`)
-  const fill = { DATA: `data-root="${up}" data-gift="${p.gift || 'cloth'}" data-size="${c.z}"${p.size ? ' data-own="1"' : ''}${p.brand ? ` data-brand="${p.brand.name}"` : ''} data-start="${p.month ? `${c.birth.getFullYear()}-${String(c.M).padStart(2, '0')}-15` : ''}"`, MSG: msg, SUB: '예로 든 아기예요. 빨간 책을 1cm 밀면 1cm 자라요.', SRC: `${GR}/q/${f.slug}`, SRCTEXT: `출처: GenRank.com<br>답 ${f.total}개, ${F.last.slice(5).split('-').map(Number).join('/')} 주`,
+  const fill = { DATA: `data-root="${up}" data-gift="${p.gift || 'cloth'}" data-size="${c.z}"${p.size ? ' data-own="1"' : ''}${p.brand ? ` data-brand="${p.brand.name}"` : ''} data-start="${p.month ? `${c.birth.getFullYear()}-${String(c.M).padStart(2, '0')}-15` : ''}"`, MSG: msg, SUB: '언제 맞을지 재 보는 자예요. 1cm 밀면 1cm 자라요.', SRC: `${GR}/q/${f.slug}`, SRCASK: `출처: GenRank.com, 답 ${f.total}개, ${short(F.last)}. 질문 ‘${f.ask}’ 보기`, SRCTEXT: `출처: GenRank.com<br>답 ${f.total}개, ${F.last.slice(5).split('-').map(Number).join('/')} 주`,
     SIZES: SIZES.map(z => `<option value="${z}"${z === c.z ? ' selected' : ''}>${z} 사이즈</option>`).join(''), ARTICLE: article(p, c, up) }
   return `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

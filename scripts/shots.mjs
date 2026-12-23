@@ -32,10 +32,10 @@ const og = part => chrome(async p => { // 공유 그림은 셋으로 나눠 동�
     } else { await p.run(`document.getElementById('go').click()`); await p.sleep(5800); writeFileSync(`shots/w${w}.png`, await p.shot()) }
   }
   // 모든 쪽을, 가장 좁은 폭에서 글까지 넘치지 않는지
-  await p.size(320, 568, 2, true); const wide = []
-  for (const g of pages) { await p.open(HOME + encodeURI(g.path)); const o = await p.run(`(()=>{const a=document.querySelector('article').getBoundingClientRect();return Math.max(document.documentElement.scrollWidth-innerWidth,...[...document.querySelectorAll('article *')].filter(e=>!e.closest('.over')).map(e=>Math.round(e.getBoundingClientRect().right-innerWidth)))})()`); if (o > 0) wide.push(`${g.path || '첫 쪽'} ${o}px`) }
+  await p.size(320, 568, 2, true); const wide = [], heads = { 제목: new Set(), 설명: new Set(), '공유 그림': new Set() }
+  for (const g of pages) { await p.open(HOME + encodeURI(g.path)); const o = await p.run(`(()=>{const a=document.querySelector('article').getBoundingClientRect();return Math.max(document.documentElement.scrollWidth-innerWidth,...[...document.querySelectorAll('article *')].filter(e=>!e.closest('.over')).map(e=>Math.round(e.getBoundingClientRect().right-innerWidth)))})()`); (await p.run(`[document.title,document.querySelector('meta[name=description]').content,document.querySelector('meta[property="og:image"]').content]`)).forEach((t, i) => Object.values(heads)[i].add(t)); if (o > 0) wide.push(`${g.path || '첫 쪽'} ${o}px`) }
   console.log('320 폭에서 넘친 쪽:', wide.length ? wide.join(', ') : '없음')
-  writeFileSync('shots/README.md', `# 폭마다 잰 기록\n\n\`node scripts/shots.mjs\` 가 컴퓨터의 크롬으로 열어 쟀어요. 실제 휴대폰으로 잰 기록은 아니에요.\n\n| 화면 | 가로 넘침 | 44px보다 낮은 단추 | 미는 자리 높이 |\n|---|---|---|---|\n${log.join('\n')}\n\n폭 320에서 ${pages.length}쪽을 모두 열어 글이 옆으로 넘친 쪽: ${wide.length}쪽\n\n열어 보는 동안 난 자바스크립트 오류: ${p.errors.length}개\n`)
+  writeFileSync('shots/README.md', `# 폭마다 잰 기록\n\n\`node scripts/shots.mjs\` 가 컴퓨터의 크롬으로 열어 쟀어요. 실제 휴대폰으로 잰 기록은 아니에요.\n\n| 화면 | 가로 넘침 | 44px보다 낮은 단추 | 미는 자리 높이 |\n|---|---|---|---|\n${log.join('\n')}\n\n폭 320에서 ${pages.length}쪽을 모두 열어 글이 옆으로 넘친 쪽: ${wide.length}쪽\n\n${pages.length}쪽 가운데 서로 다른 것: ${Object.entries(heads).map(([k, v]) => `${k} ${v.size}개`).join(', ')}\n\n열어 보는 동안 난 자바스크립트 오류: ${p.errors.length}개\n`)
   console.log(log.join('\n'), '\n오류', p.errors)
 })
 await Promise.all([og(0), og(1), og(2), widths()])

@@ -69,6 +69,7 @@ const SAY = {
   nobody: size => `${size}${size % 10 ? '를' : '을'} 권한 AI 답이 없어요`,
   shopwait: 'AI가 꼽은 곳을 읽는 중이에요. 사이즈로는 바로 찾아볼 수 있어요.',
   nofile: '아무것도 안 뜨면 사파리나 크롬으로 열어서 다시 눌러 주세요.',
+  strip: '인쇄 창에서 배율을 100%로 두면 실물 길이로 나와요. 프린터가 없으면 PDF로 저장해 두세요. 아무것도 안 뜨면 사파리나 크롬으로 열어서 다시 눌러 주세요.',
   toofar: '두 돌 전 아기와 열 달 안의 예정일까지 볼 수 있어요.',
   oddtall: '이 나이의 키와 많이 달라요. 키를 다시 확인해 주세요.',
   nosave: '이 브라우저가 저장을 막고 있어요. 이 화면을 닫으면 사라져요.',
@@ -94,6 +95,29 @@ function ics(events) {
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//1cm//KO', ...events.flatMap(e => ['BEGIN:VEVENT', `UID:${e.id}@1cm`, `DTSTAMP:${z(new Date())}T000000Z`,
     `DTSTART;VALUE=DATE:${z(e.date)}`, `DTEND;VALUE=DATE:${z(new Date(e.date.getFullYear(), e.date.getMonth(), e.date.getDate() + 1))}`, `SUMMARY:${t(e.title)}`, `DESCRIPTION:${t(e.note)}`, ...(e.url ? [`URL:${e.url}`] : []),
     'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${t(e.title)}`, `TRIGGER:${e.alarm}`, 'END:VALARM', 'END:VEVENT']), 'END:VCALENDAR', ''].map(fold).join('\r\n');
+}
+
+// 선물 상자에 넣는 종이 자. 지금 키에서 옷을 꺼낼 때의 키까지를 A4 종이에 실물 길이로 그린다. 그림 속 1은 종이의 1mm
+const PIECE = 240, WIDE = 46, HEAD = 12, FOOT = 9; // 한 조각의 가장 긴 길이, 폭, 위쪽 빨간 책, 아래쪽 시작 줄
+// from: 지금 키, grow: 더 자랄 길이, fit: 옷이 맞기 시작하는 키, season: 입는 계절
+function strip({ from, grow, fit, size, wear, start, when, season, face, text }) {
+  const long = Math.round(grow * 10), n = Math.ceil(long / PIECE), part = Math.ceil(long / n), low = Math.round(from * 10), at = Math.max(0, Math.round(fit * 10) - low), touch = long - at < 5; // mm. touch: 맞기 시작하는 키가 곧 빨간 책
+  const piece = i => {
+    const a = i * part, b = Math.min(long, a + part), last = i === n - 1, top = last ? HEAD : 0, foot = i ? 0 : FOOT, tall = top + b - a + foot, y = m => top + b - m, on = Math.max(a, at); let d = '', t = '';
+    for (let m = a; m <= b; m++) { const cm = (low + m) % 10 === 0; d += `M0 ${y(m)}h${cm ? 11 : (low + m) % 5 ? 4 : 7}`; if (cm && m - a > 2 && b - m > 2) t += `<text x="13" y="${y(m) + 1.6}" font-size="4.6" font-weight="600">${(low + m) / 10}</text>`; }
+    return `<svg class="piece" width="${WIDE}mm" height="${tall}mm" viewBox="0 0 ${WIDE} ${tall}" fill="#14302c">` +
+      (!touch && on < b ? `<path d="M0 ${y(b)}H${WIDE}V${y(on)}H0Z" fill="#ffe68a"/>${b - on > 8 ? `<text x="26" y="${y(on) - 2.5}" font-size="3.6">${on > a || !a ? `여기부터 ${size}` : ''}</text>` : ''}` : '') +
+      `<path class="run" data-mm="${b - a}" d="M.2 ${top}V${y(a)}M${WIDE - .2} ${top}V${y(a)}" stroke="#14302c" stroke-width=".4"/><path d="${d}" stroke="#14302c" stroke-width=".25"/>${t}` +
+      (last ? `<path d="M0 0H${WIDE}V${HEAD}H0Z" fill="#cf2f1f"/><path d="M0 ${HEAD - 2.4}H${WIDE}V${HEAD}H0Z" fill="#fff6e6"/><text x="3" y="6.6" font-size="4.2" font-weight="700" fill="#fff">${touch ? '여기 닿으면 꺼내 입기' : `${when} 예상 키`}</text>` : `<path d="M0 .2H${WIDE}" stroke="#14302c" stroke-width=".4" stroke-dasharray="2 1.5"/>`) +
+      (i ? `<path d="M0 ${tall - .2}H${WIDE}" stroke="#14302c" stroke-width=".4" stroke-dasharray="2 1.5"/>` : `<path d="M0 ${tall - FOOT}H${WIDE}V${tall}H0Z" fill="#cfe9e1"/><text x="3" y="${tall - 3}" font-size="4.2" font-weight="600">${start}, ${from.toFixed(1)}cm</text>`) +
+      (n > 1 ? `<text x="${WIDE - 4}" y="${last ? top + 7 : 9}" font-size="5" font-weight="700" text-anchor="end">${i + 1}번</text>` : '') + '</svg>';
+  };
+  return `<style>@page{size:A4 portrait;margin:0}</style>${Array.from({ length: n }, (_, i) => piece(i)).join('')}<div class="how"><svg class="face" viewBox="0 0 200 190">${face}</svg><h2>${size} ${wear}, ${when}쯤 꺼내 입기</h2>
+<p>앞으로 ${grow.toFixed(1)}cm. 이 종이 자가 진짜 그 길이예요.</p>
+<ol><li>종이 자를 오려 옷과 같이 선물 상자에 넣어요.${n > 1 ? ' 1번 위쪽 점선과 2번 아래쪽 점선을 맞대어 붙여요.' : ''}</li><li>받은 집에서는 잰 키를 눈금에 표시하고 날짜를 적어요. 눈금 숫자가 아기 키예요.</li><li>${season}에, 표시가 ${touch ? '빨간 책에 닿으면' : '노란 칸에 들어오면'} 꺼내 입어요.</li></ol>
+<div class="letter">${text}</div>
+<div class="size"><i></i>신용카드 짧은 쪽을 이 줄에 대 보세요. 길이가 같으면 실물 크기로 나온 거예요. 다르면 배율을 100%로 바꿔 다시 뽑으세요.</div>
+<p class="by">1cm 밀면 1cm 자라요, 1cm-gift.github.io/1cm</p></div>`;
 }
 
 const $ = i => document.getElementById(i), S = $('stage'), R = matchMedia('(prefers-reduced-motion:reduce)');
@@ -179,6 +203,7 @@ function build() {
   const kw = kidW(); $('kid').style.width = kw + 'px'; $('kid').style.left = f + (W - f) * .7 - kw / 2 + 'px';
   $('book').style.left = f - 5 + 'px';  was = undefined; draw();
   const b = $('fitbtn'); b.hidden = false; b.style.left = f + 8 + 'px'; b.classList.toggle('down', low()); b.hidden = low() && $('go').offsetLeft < f + 14 + b.offsetWidth; // 낮은 화면에서는 아래로 내리고, 자리가 없으면 뺀다. 글 속에도 같은 단추가 있다
+  const r = b.getBoundingClientRect(); for (const e of document.querySelectorAll('.ai')) { const a = e.getBoundingClientRect(); e.classList.toggle('behind', !b.hidden && a.top < r.bottom && a.bottom > r.top); } // 처음 화면에서 단추 뒤에 깔리는 글씨는 밀기 시작하면 보여 준다
 }
 function draw() {
   $('world').style.transform = $('tags').style.transform = `translateY(${rest() - (TOP - cam) * ppc}px)`;
@@ -197,7 +222,7 @@ function draw() {
 }
 let quiet;
 function say(d, s, g, st) {
-  let m, go = '맞는 날까지 키우기'; const x = c => Math.abs(c - h).toFixed(1), mo = monthAt(h), note = '선물 쪽지 쓰기';
+  let m, go = '맞는 날까지 키우기'; const x = c => Math.max(.1, Math.abs(c - h)).toFixed(1), mo = monthAt(h), note = '선물 쪽지 쓰기';
   if (g.late) { m = gift === 'mini' ? '베이비뵨 미니는 11kg까지예요. 돌이 지났다면 몸무게부터 물어보세요' : '이 아기에게 점퍼루는 늦었어요. 키 81cm 미만까지만 써요'; go = '아기 옷 고르기'; }
   else if (gift === 'cloth') {
     const r = plan.run, ok = r.days >= ENOUGH, match = WEAR[wear].includes(s), by = AI?.cloth.named[size], but = `${by ? `AI가 권한 ${size}${size % 10 ? '가' : '이'}` : `${size} 사이즈가`} 맞는\u00a0때, 창밖은 ${s}이에요`, ai = says().find(a => mo >= a.month - .1 && mo < a.month + 4 && g.from - h > 2);
@@ -232,7 +257,7 @@ function say(d, s, g, st) {
     : wait === 0 ? `골라 둔 ${size} ${wear}, 지금 입을 때예요.${next ? ` ${next.name}은 ${until(next.date, today())}.` : ''}`
     : got() && grow1() ? `앞으로 ${grow1().toFixed(1)}cm 남았어요. 빨간 책을 위로 밀어 보세요.`
     : next ? `다음 선물은 ${next.name}, ${md(next.date)}이에요. ${until(next.date, today())}.`
-    : given ? (age ? `지금 ${GROW.k === 1 ? '보통 ' : ''}키 ${h.toFixed(1)}cm에서 시작해요.` : '태어난 날의 키 50cm에서 시작해요.') : '예로 든 아기예요. 빨간 책을 1cm 밀면 1cm 자라요.';
+    : given ? (age ? `지금 ${GROW.k === 1 ? '보통 ' : ''}키 ${h.toFixed(1)}cm에서 시작해요.` : '태어난 날의 키 50cm에서 시작해요.') : '언제 맞을지 재 보는 자예요. 1cm 밀면 1cm 자라요.';
   if ($('go').textContent !== go) $('go').textContent = go;
   clearTimeout(quiet); quiet = setTimeout(() => { $('said').textContent = `${m} ${$('sub').textContent}`; }, 700); // 읽어 주는 말은 움직임이 멈춘 뒤에 한 번만
 }
@@ -254,7 +279,7 @@ for (const n of ['pointerup', 'pointercancel']) S.addEventListener(n, e => { if 
 S.addEventListener('keydown', e => { const d = { ArrowUp: .1, ArrowRight: .1, ArrowDown: -.1, ArrowLeft: -.1, PageUp: 1, PageDown: -1 }[e.key]; if (!d || e.target !== S) return; e.preventDefault(); stop(); start(); set(h + d); cam = h; draw(); });
 function table() { if (!$('rows')) return; $('rows').innerHTML = rows(birth, age); $('cap').textContent = `${birth.getFullYear()}년 ${birth.getMonth() + 1}월 ${birth.getDate()}일${birth > today() ? '이 예정일인' : '에 태어난'} 아기${GROW.k === 1 ? '' : ', 넣은 키에 맞춤'}`; }
 const seat = () => { const low = mark && (base - mark.h) * ppc - (H - rest() - 34); return low > 0 ? base - Math.min(low, Math.max(0, rest() - 160)) / ppc : base; };
-function born() { stop(); age = ageAt(birth, day()); h = base = Math.round(cmAt(age) * 10) / 10; cam = seat(); moved = false; S.classList.add('idle'); $('tallbox').hidden = !given || !!on || age < 1; $('who').classList.toggle('two', !$('tallbox').hidden); $('tall').placeholder = h.toFixed(1); $('birth').value = iso(birth);
+function born() { stop(); age = ageAt(birth, day()); h = base = Math.round(cmAt(age) * 10) / 10; cam = seat(); moved = false; S.classList.add('idle'); $('tallbox').hidden = !given || !!on || age < 1; $('who').classList.toggle('two', !$('tallbox').hidden); $('tall').placeholder = h.toFixed(1); $('birth').value = iso(birth); $('whose').textContent = given ? '태어난 날' : '예시 생일'; $('birth').setAttribute('aria-label', given ? '태어난 날' : '태어난 날, 지금은 예시');
   $('bookbtn').textContent = me ? me.n : '아기 수첩'; $('bookbtn').setAttribute('aria-label', me ? `아기 수첩, 지금은 ${me.n}` : '아기 수첩'); pin(); table(); }
 // 지난번 키에서 오늘 키까지 자라는 모습을 보여 준다
 function greet() { if (!hello || !mark || R.matches) return; const to = h, a = mark.h, t0 = performance.now() + 500, f = t => { const k = Math.min(1, Math.max(0, (t - t0) / 1600)); h = a + (to - a) * (1 - (1 - k) ** 3); cam = Math.min(h, seat()); draw(); if (k < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
@@ -267,6 +292,7 @@ function show() {
   $('fact').textContent = { mini: '키 53cm, 몸무게 3.2~11kg', duplo: '18개월부터', jump: '목 가눈 뒤부터 81cm, 11.3kg 전까지' }[gift] || '';
   const q = AI?.[gift]; $('src').innerHTML = q ? `출처: GenRank.com<br>답 ${q.total}개, ${+AI.last.slice(5, 7)}/${+AI.last.slice(8)} 주` : broken ? SAY.none : SAY.loading;
   if (q) $('src').href = 'https://www.genrank.com/ko-kr/q/' + q.slug; else $('src').href = 'https://www.genrank.com/ko-kr';
+  if (q) $('src').setAttribute('aria-label', `출처: GenRank.com, 답 ${q.total}개, ${week(AI.last)}. 질문 ‘${q.ask}’ 보기`); else $('src').removeAttribute('aria-label');
   $('size').value = size; $('wear').value = wear; $('g0').innerHTML = ICO[wear]; build();
 }
 $('birth').onchange = e => { if (+e.target.value.slice(0, 4) < 1000) return; // 자판으로 연도를 치는 중
@@ -291,7 +317,7 @@ $('go').onclick = () => { if (skip) return skip(); const g = GIFT[gift](), st = 
   } else if (gift === 'jump' ? st === 'fit' : st === 'before') return grow((gift === 'jump' ? g.to : g.from) + .1);
   gift === 'cloth' ? buy() : note(); };
 function note() { const { name, find } = GIFT[gift](); $('findone').hidden = !find; if (find) { $('findone').href = search(find); $('findone').textContent = `네이버에서 ${name} 찾기`; }
-  $('text').value = letter(); $('copied').textContent = ''; $('tobook').hidden = !!me; $('note').showModal(); }
+  $('text').value = letter(); $('copied').textContent = ''; const cm = gift === 'cloth' ? grow1() : 0; $('stripbtn').hidden = cm < .5; $('stripbtn').textContent = `선물에 넣을 ${cm.toFixed(1)}cm 종이 자 인쇄하기`; $('stripmsg').textContent = ''; $('tobook').hidden = !!me; $('note').showModal(); }
 // 살 옷 고르기. 많이 꼽힌 곳을 보여 주고, 사이즈를 넣은 검색으로 잇는다
 let big = false;
 function buy(more = false) { big = more; const z = more ? 100 : size, shops = AI?.brands.slice(0, 6).sort((a, b) => (b.name === BRAND) - (a.name === BRAND)); if (!more) save();
@@ -311,6 +337,12 @@ function letter() {
   if (gift === 'duplo') return `${hi}\n\n이 블록은 18개월부터 쓰는 거래. ` + (soon ? `${at}에 꺼내서 같이 쌓자.\n\n그때까지 쑥쑥 자라렴!` : '이제 같이 쌓을 수 있겠다!');
   return `${hi}\n\n점퍼루는 스스로 목을 가눈 뒤부터 타는 거래. 걷기 시작하거나 키가 81cm가 되면 졸업이야. 키로는 ${ym(dayAt(birth, monthAt(81)))}쯤이래.\n\n신나게 뛰렴!`;
 }
+// 이 옷을 꺼낼 때까지 자랄 길이를 종이 자로 뽑는다
+$('stripbtn').onclick = () => {
+  $('paper').innerHTML = strip({ from: base, grow: grow1(), fit: size - 2.5, size, wear, start: birth > day() ? '태어나는 날' : md(day()), when: ym(dayAt(birth, plan.run.month)), season: seasonOf(dayAt(birth, plan.run.month)), face: $('kid').firstElementChild.innerHTML, text: safe($('text').value) });
+  document.documentElement.classList.add('strip'); $('stripmsg').textContent = SAY.strip; window.print?.();
+};
+$('note').addEventListener('close', () => { if ($('note').open) return; document.documentElement.classList.remove('strip'); $('paper').innerHTML = ''; });
 const home = () => new URL(ROOT || './', location.href).href, deep = more => home() + '#' + new URLSearchParams({ b: iso(birth), ...more });
 const download = (events, name) => { const a = document.createElement('a'); a.download = name + '.ics'; a.href = URL.createObjectURL(new Blob([ics(events)], { type: 'text/calendar' })); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
 $('cal2').onclick = () => { const d = dayAt(birth, open()), what = gift === 'cloth' ? `${size} 사이즈 ${wear}` : GIFT[gift]().name;

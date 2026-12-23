@@ -9,10 +9,10 @@
 <meta property="og:image" content="https://1cm-gift.github.io/1cm/og/brand-%EC%95%95%EC%86%8C%EB%B0%94.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"1cm 밀면 1cm 자라요","url":"https://1cm-gift.github.io/1cm/brand/%EC%95%95%EC%86%8C%EB%B0%94/","description":"AI 답 66개 중 29개가 압소바를 말했어요. 태어난 달마다 제철에 맞는 사이즈를 보고 고르세요.","applicationCategory":"LifestyleApplication","operatingSystem":"Web","inLanguage":"ko","image":"https://1cm-gift.github.io/1cm/og/brand-%EC%95%95%EC%86%8C%EB%B0%94.png","isBasedOn":"https://www.genrank.com/ko-kr/q/baby-clothing-best-baby-gift","offers":{"@type":"Offer","price":0,"priceCurrency":"KRW"}}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Pen+Script&display=swap">
-<link rel="stylesheet" href="../../app.css?327e8ad0"></head><body>
+<link rel="stylesheet" href="../../app.css?b69494df"></head><body>
 <section id="play" aria-label="아기 키 밀어 보기" data-root="../../" data-gift="cloth" data-size="80" data-brand="압소바" data-start="">
-<div id="top"><div id="who"><label><span>태어난 날</span> <input type="date" id="birth" aria-label="태어난 날"></label><label id="tallbox" hidden>키 <input type="number" id="tall" inputmode="decimal" step="0.1" aria-label="지금 키">cm</label><button id="bookbtn">아기 수첩</button></div>
-<p id="msg">압소바 80 여름옷을 선물하면, 언제 입을까요?</p><p id="sub">예로 든 아기예요. 빨간 책을 1cm 밀면 1cm 자라요.</p></div>
+<div id="top"><div id="who"><label><span id="whose">예시 생일</span> <input type="date" id="birth" aria-label="태어난 날"></label><label id="tallbox" hidden>키 <input type="number" id="tall" inputmode="decimal" step="0.1" aria-label="지금 키">cm</label><button id="bookbtn">아기 수첩</button></div>
+<p id="msg">압소바 80 여름옷을 선물하면, 언제 입을까요?</p><p id="sub">언제 맞을지 재 보는 자예요. 1cm 밀면 1cm 자라요.</p></div>
 <div id="notice" role="status" hidden><span></span><button id="again" hidden>다시 부르기</button></div>
 <p id="said" role="status"></p>
 <div id="room"><div id="stage" class="idle" tabindex="0" role="slider" aria-label="아기 키" aria-valuemin="50" aria-valuemax="92.4" aria-valuenow="50">
@@ -22,7 +22,7 @@
 <div id="book" aria-hidden="true"><span id="when">위로 밀어요</span><b id="num">50.0cm</b><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13L13 5L21 13M5 21L13 13L21 21"/></svg></div>
 <div id="tags" aria-hidden="true"></div></div><button id="fitbtn">자 맞추기</button><button id="go">맞는 날까지 키우기</button></div>
 <div id="gifts" role="group" aria-label="선물 고르기"><button data-g="cloth"><svg id="g0" viewBox="0 0 48 48" aria-hidden="true"></svg>아기 옷</button><button data-g="mini"><svg viewBox="0 0 48 48" aria-hidden="true"></svg>아기띠</button><button data-g="duplo"><svg viewBox="0 0 48 48" aria-hidden="true"></svg>블록</button><button data-g="jump"><svg viewBox="0 0 48 48" aria-hidden="true"></svg>점퍼루</button></div>
-<div id="opt"><select id="size" aria-label="옷 사이즈"><option value="70">70 사이즈</option><option value="75">75 사이즈</option><option value="80" selected>80 사이즈</option><option value="85">85 사이즈</option><option value="90">90 사이즈</option></select><select id="wear" aria-label="옷 종류"><option>여름옷</option><option>봄가을옷</option><option>겨울옷</option></select><span id="fact" hidden></span><a id="src" href="https://www.genrank.com/ko-kr/q/baby-clothing-best-baby-gift">출처: GenRank.com<br>답 66개, 12/20 주</a></div>
+<div id="opt"><select id="size" aria-label="옷 사이즈"><option value="70">70 사이즈</option><option value="75">75 사이즈</option><option value="80" selected>80 사이즈</option><option value="85">85 사이즈</option><option value="90">90 사이즈</option></select><select id="wear" aria-label="옷 종류"><option>여름옷</option><option>봄가을옷</option><option>겨울옷</option></select><span id="fact" hidden></span><a id="src" href="https://www.genrank.com/ko-kr/q/baby-clothing-best-baby-gift" aria-label="출처: GenRank.com, 답 66개, 12월 20일 주. 질문 ‘아기 옷 선물하기 좋은 브랜드 뭐 있어?’ 보기">출처: GenRank.com<br>답 66개, 12/20 주</a></div>
 </section>
 <article>
 <h1>압소바 아기 옷 선물, <span class="k">몇 사이즈를</span> 살까</h1>
@@ -46,10 +46,11 @@
 <p>물건을 쓰기 전에는 키만 보지 말고 몸무게, 목 가누기, 가진 제품의 설명서를 함께 보세요.</p>
 <footer>출처: GenRank.com. 글꼴 IBM Plex Sans KR, 나눔손글씨 펜(SIL OFL). 그림은 이 서비스를 위해 그린 SVG예요.</footer>
 </article>
-<dialog id="note" aria-labelledby="nt"><h2 id="nt" tabindex="-1" autofocus>선물에 붙일 쪽지</h2><p>마음대로 고쳐 쓰세요.</p><textarea id="text" aria-label="쪽지 내용"></textarea><p id="copied" role="status"></p><a id="findone" class="button" target="_blank" rel="noopener" hidden></a><div class="row"><button class="main" id="copy">복사하기</button><button id="share">보내기</button><button id="cal2">달력에 넣기</button><button data-close>닫기</button></div><button id="tobook" class="wide">이 아기를 수첩에 적고 다음 선물 때 알림 받기</button><p id="linknote">받는 사람이 여는 링크에는 이 아기의 태어난 날과, 위에 넣었다면 키도 담겨요.</p></dialog>
+<dialog id="note" aria-labelledby="nt"><h2 id="nt" tabindex="-1" autofocus>선물에 붙일 쪽지</h2><p>마음대로 고쳐 쓰세요.</p><textarea id="text" aria-label="쪽지 내용"></textarea><p id="copied" role="status"></p><a id="findone" class="button" target="_blank" rel="noopener" hidden></a><div class="row"><button class="main" id="copy">복사하기</button><button id="share">보내기</button><button id="cal2">달력에 넣기</button><button data-close>닫기</button></div><button id="stripbtn" class="wide" hidden></button><p id="stripmsg" role="status"></p><button id="tobook" class="wide">이 아기를 수첩에 적고 다음 선물 때 알림 받기</button><p id="linknote">받는 사람이 여는 링크에는 이 아기의 태어난 날과, 위에 넣었다면 키도 담겨요.</p></dialog>
 <dialog id="buy" aria-labelledby="bt"><h2 id="bt" tabindex="-1" autofocus>옷 고르기</h2><p id="fitline"></p><ul id="shops"></ul><p id="shopnote"></p><div class="row"><a id="findall" class="button" target="_blank" rel="noopener">브랜드 없이 찾기</a><button class="main" id="tonote">선물 쪽지 쓰기</button><button data-close class="last">닫기</button></div></dialog>
 <dialog id="diary" aria-labelledby="dt"><h2 id="dt" tabindex="-1" autofocus>아기 수첩</h2><p>적어 둔 아기는 다음에 열 때 먼저 나와요. 이 휴대폰에만 저장하는데, 아이폰은 오래 안 열면 지우기도 해요. ‘선물 날 알림’을 달력에 넣어 두면 그 속 링크로 다시 이어져요.</p>
 <ul id="babies"></ul><p id="dmsg" role="status"></p><form id="add"><h3>새로 적기</h3><label>부를 이름 <input id="newname" maxlength="8" autocomplete="off"></label><label>태어난 날 <input type="date" id="newbirth"></label><button class="main">수첩에 적기</button></form><button data-close class="wide">닫기</button></dialog>
 <dialog id="cal" aria-labelledby="ct"><h2 id="ct" tabindex="-1" autofocus>실물 크기 맞추기</h2><p>교통카드나 신용카드의 짧은 쪽을 파란 카드에 대고, 폭이 똑같아질 때까지 움직이세요.</p><div id="card">카드 짧은 쪽 5.4cm</div><input id="ppc" type="range" min="34" max="74" step="0.1" aria-label="화면 1cm 크기"><div class="row"><button class="main" id="calok">이 크기로 쓰기</button><button data-close>닫기</button></div></dialog>
+<div id="paper" aria-hidden="true"></div>
 
-<script src="../../app.js?327e8ad0"></script></body></html>
+<script src="../../app.js?b69494df"></script></body></html>

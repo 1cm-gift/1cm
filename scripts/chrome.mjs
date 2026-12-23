@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 export async function chrome(work) {
   const dir = mkdtempSync(`${tmpdir()}/1cm-`), bin = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
   const child = spawn(bin, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
+  process.on('exit', () => child.kill()) // 검사가 중간에 멈춰도 크롬은 남기지 않는다
   const url = await new Promise((ok, no) => { let b = ''; child.stderr.on('data', d => { b += d; const m = b.match(/ws:\/\/\S+/); if (m) ok(m[0]) }); child.on('exit', () => no(new Error('크롬이 바로 꺼졌어요'))) })
   const ws = new WebSocket(url), wait = new Map(), on = []; let id = 0
   await new Promise(r => ws.onopen = r)
@@ -16,7 +17,7 @@ export async function chrome(work) {
   const sleep = ms => new Promise(r => setTimeout(r, ms))
   const page = { cdp, on, errors, sleep,
     size: (width, height, scale = 1, mobile = false) => cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile }),
-    open: async u => { const done = new Promise(r => { const f = m => { if (m.method === 'Page.loadEventFired') { on.splice(on.indexOf(f), 1); r() } }; on.push(f) }); await cdp('Page.navigate', { url: u }); await done; await page.run('document.fonts.ready.then(()=>1)') },
+    open: async u => { const done = new Promise(r => { const f = m => { if (m.method === 'Page.loadEventFired') { on.splice(on.indexOf(f), 1); r() } }; on.push(f) }); await cdp('Page.navigate', { url: u }); let late; await Promise.race([done, new Promise((_, no) => late = setTimeout(() => no(new Error(`20초 안에 안 열림: ${u}`)), 20000))]); clearTimeout(late); await page.run('document.fonts.ready.then(()=>1)') },
     run: async js => { const r = await cdp('Runtime.evaluate', { expression: js, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value },
     shot: async () => Buffer.from((await cdp('Page.captureScreenshot', { format: 'png' })).data, 'base64') }
   try { return await work(page) } finally { ws.close(); child.stderr.destroy(); if (child.exitCode === null) await new Promise(r => { const late = setTimeout(r, 3000); child.once('exit', () => { clearTimeout(late); r() }); child.kill() }); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }) }
