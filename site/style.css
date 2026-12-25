@@ -32,7 +32,7 @@ button,select{cursor:pointer}
 #stage.cold{background:var(--cold)}#stage.hot{background:var(--hot)}
 #snow{position:absolute;inset:0 0 0 var(--post);pointer-events:none;opacity:0;transition:opacity .6s;background-image:radial-gradient(circle,#fff 4px,#fff0 5px),radial-gradient(circle,#fff 2.5px,#fff0 3.5px),radial-gradient(circle,#fff 3px,#fff0 4px);background-size:90px 110px,60px 80px,120px 140px;background-position:20px 0,60px 40px,100px 90px}
 .cold .ai{visibility:hidden}
-#quote{position:absolute;top:0;margin:0;font:23px/1.05 "Nanum Pen Script",cursive;color:var(--text);pointer-events:none;text-wrap:balance}#quote span{display:block;margin-top:5px;font:500 12px/1.35 "IBM Plex Sans KR",sans-serif}
+#quote{position:absolute;top:0;margin:0;font:23px/1.05 "Nanum Pen Script",cursive;color:var(--text);pointer-events:none;text-wrap:balance}#quote svg{display:block;width:2.4em;margin:.1em 0 0 .8em}#quote span{display:block;margin-top:5px;font:500 12px/1.35 "IBM Plex Sans KR",sans-serif}
 #top .hey{background:var(--lit);color:var(--ink);font-weight:600;padding:3px 8px;margin-left:-8px;border-radius:14px}
 .snowy #snow{opacity:.95;animation:snow 6s linear infinite}
 @keyframes snow{to{background-position:20px 440px,60px 440px,100px 510px}}
