@@ -39,6 +39,9 @@ export const when80 = t => { const n = near(t, 80); return early.test(n) ? 'earl
 // '계절'을 고르는 기준으로 말한 답. 상품 이름(사계절 세트), 계절을 안 타는 옷, 되묻기는 뺀다.
 export const season = t => { const s = t.replace(/사계절|계절을 덜 타|쌀쌀한 계절|가벼운 계절용|계절 옷이나|예산, 계절을 알려|월령이나 계절에 맞춰 브랜드/g, ''); return s.includes('계절') }
 
+// 「6월」, 「12월」처럼 몇 월인지 적은 답. 「몇 개월」이나 「월령」은 아니다
+export const month = t => /(?<!\d)(?:1[0-2]|0?[1-9])\s*월(?!령)/.test(t)
+
 // 그 사이즈를 숫자로 권한 답. 신생아 옷이라 금방 작아진다고 한 것은 뺀다. 2026-12-20 주까지는 원문을 모두 읽고 맞춰 봤다.
 export const named = (t, z) => new RegExp(`(?<![\\d%.A-Z])${z}(?!\\d|,\\d|%|\\.\\d|만|개|원|cm|/80|\\\\?\\) —)`).test(t) && !(z < 80 && newborn(z).test(t))
 
@@ -60,7 +63,7 @@ const last = weeks.at(-1), count = (k, f) => ({ slug: Q[k], top: top(k), ask: as
 const facts = {
   source: 'https://www.genrank.com/api/v2/questions/{slug}/results?language=ko&week={week}',
   first: weeks[0], last, weeks: weeks.length, dates: weeks, problem: null,
-  cloth: { slug: Q.cloth, ask: ask(Q.cloth) ?? old.cloth?.ask, total: A.cloth.length, weekly: weeks.map(w => n(A.cloth, r => r.week === w)), season: n(A.cloth, r => season(r.t)),
+  cloth: { slug: Q.cloth, ask: ask(Q.cloth) ?? old.cloth?.ask, total: A.cloth.length, weekly: weeks.map(w => n(A.cloth, r => r.week === w)), season: n(A.cloth, r => season(r.t)), month: n(A.cloth, r => month(r.t)),
     sized: n(A.cloth, r => SIZES.some(z => named(r.t, z))), named: Object.fromEntries(SIZES.map(z => [z, n(A.cloth, r => named(r.t, z))])), new80: n(A.cloth, r => r.week === last && named(r.t, 80)), says },
   // 겨울에 태어난 아기에게 80 여름옷을 사라는 답과, 80 반팔을 겨울에 입히게 되는 일을 조심하라는 답
   quotes: { buy: who(/겨울에 태어난[^\n]{0,60}80[^\n]{0,70}여름 옷/), beware: who(/80\s*사이즈 반팔[^\n]{0,70}겨울/), oops },

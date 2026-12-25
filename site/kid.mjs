@@ -6,7 +6,7 @@ const WARM = { 여름옷: 0, 봄가을옷: 1, 겨울옷: 2 }, NEED = { 여름: 0
 export const feels = (wear, season) => Math.sign(NEED[season] - WARM[wear]);
 const shrink = k => `translate(${100 - 100 * k} 0) scale(${k})`; // 정수리는 제자리에 두고 줄인다
 const ink = (d, color, w, more = '') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
-// mood: big 아직 큼, good 딱 맞음, cold 추움, hot 더움, small 작아짐, plain 옷이 아닌 선물을 볼 때
+// mood: big 아직 큼, good 딱 맞음, cold 추움, hot 더움, small 작아짐, meh 며칠밖에 못 입음, plain 옷이 아닌 선물을 볼 때
 export function dress({ wear = '평소', big = 0, mood = 'plain', size = '' }) {
   const [dye, dark] = DYE[wear], short = wear === '여름옷', k = 1 - .36 * big, c = 176 * k, cw = 42 + 50 * big, sx = 76 + 34 * big, sy = c + 24, hem = mood === 'small' ? c + 62 : 1000, wide = 80 + 110 * big, sag = 20 + 64 * big;
   const body = `M${100 - cw} ${c}Q100 ${c + sag} ${100 + cw} ${c}Q${100 + sx} ${c + 4} ${100 + sx} ${sy + 20}L${100 + wide} ${hem}H${100 - wide}L${100 - sx} ${sy + 20}Q${100 - sx} ${c + 4} ${100 - cw} ${c}Z`;
@@ -28,7 +28,7 @@ export function dress({ wear = '평소', big = 0, mood = 'plain', size = '' }) {
   const belly = mood === 'small' ? `<path d="M34 200Q20 300 30 1000H170Q180 300 166 200Z" fill="${SKIN}"/><path d="M96 262Q100 268 104 262" fill="none" stroke="${SHADE}" stroke-width="5" stroke-linecap="round"/>` : '';
   const face = mood === 'cold' ? ink('M46 80L74 71M154 80L126 71', '#4a3328', 6) + `<g><path d="M100 112Q109 126 100 130Q91 126 100 112Z" fill="#7cc4ee"/></g>`
     : mood === 'hot' ? ink('M46 72L74 80M154 72L126 80', '#4a3328', 6) + '<path d="M30 52Q41 70 30 76Q19 70 30 52ZM172 40Q183 58 172 64Q161 58 172 40ZM22 88Q31 102 22 107Q13 102 22 88Z" fill="#5fb6e6"/>'
-    : mood === 'small' ? ink('M48 76Q62 68 74 74M152 76Q138 68 126 74', '#4a3328', 6) : '';
-  const mouth = { good: 'M80 130Q100 160 120 130', cold: 'M76 146L84 138L92 146L100 138L108 146L116 138L124 146', hot: 'M86 142Q100 128 114 142', small: 'M90 140H110' }[mood] || 'M88 134Q100 143 112 134';
+    : mood === 'small' || mood === 'meh' ? ink('M48 76Q62 68 74 74M152 76Q138 68 126 74', '#4a3328', 6) : '';
+  const mouth = { good: 'M80 130Q100 160 120 130', cold: 'M76 146L84 138L92 146L100 138L108 146L116 138L124 146', hot: 'M86 142Q100 128 114 142', small: 'M90 140H110', meh: 'M90 140H110' }[mood] || 'M88 134Q100 143 112 134';
   return { head: shrink(k), back: `<ellipse cx="100" cy="${c + 2}" rx="${cw}" ry="${10 + 10 * big}" fill="${dark}"/>${mood === 'big' ? `<path d="M${100 - cw} ${c}Q100 ${c + sag} ${100 + cw} ${c}Z" fill="${dark}"/><g transform="${shrink(k)}"><path d="M82 150V184Q46 186 40 214V260H160V214Q154 186 118 184V150Z" fill="${SKIN}"/><path d="M82 160V184Q100 198 118 184V160Z" fill="${SHADE}"/></g>` : ''}${belly}${mood === 'cold' ? '' : arms}`, front: `<path d="${body}" fill="${dye}"/>${ink(`M${100 - cw} ${c}Q100 ${c + sag} ${100 + cw} ${c}`, dark, 6)}${folds}${deco}${label}${mood === 'cold' ? arms : ''}`, face, mouth };
 }
