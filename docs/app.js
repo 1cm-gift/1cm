@@ -252,7 +252,7 @@ function build() {
   S.style.setProperty('--post', f - 5 + 'px'); S.style.setProperty('--cm', ppc + 'px');
   $('quote').style.cssText = `left:${f + 9}px;width:${mid() - kw * .56 - 9}px`; $('book').style.left = f - 5 + 'px';  was = undefined; draw();
   const b = $('fitbtn'); b.style.left = $('paperbtn').style.left = f + 8 + 'px';
-  b.style.visibility = [$('tag').querySelector('b'), $('quote')].some(e => over(b, e)) ? 'hidden' : ''; // 이름표나 벽 글씨를 덮으면 뺀다. 아래 글에도 같은 단추가 있다
+  b.style.visibility = [$('tag').querySelector('b'), $('quote')].some(e => getComputedStyle(e).visibility !== 'hidden' && over(b, e)) ? 'hidden' : ''; // 이름표나 벽 글씨를 덮으면 뺀다. 아래 글에도 같은 단추가 있다
 }
 const over = (x, y) => { const a = x.getBoundingClientRect(), b = y.getBoundingClientRect(); return !!a.width && !!b.width && !!b.height && a.top < b.bottom && a.bottom > b.top && a.left < b.right && a.right > b.left; };
 function draw() {
@@ -260,7 +260,6 @@ function draw() {
   const y = Y(h), d = now(), s = seasonOf(d), g = GIFT[gift](), st = state(g);
   $('kid').style.transform = `translateY(${y}px)`; $('book').style.transform = `translateY(${y - BOOK}px)`;
   const ty = Y(g.at), low = ty > y - BOOK - 24 && ty < y + 26 || st === 'fit' && (gift !== 'jump' && ty < 28 || gift === 'cloth' && ty > y && ty > H - 96); $('tag').style.transform = `translateY(calc(-50% + ${low ? y + (H - y < 100 ? 22 : 28) - ty : 0}px))`; $('tag').classList.toggle('low', low || ty > y || ty < 124 && fw() + 280 > W); // 얼굴이나 창문을 가리지 않게 작게 적는다
-  $('quote').style.transform = `translateY(${low || ty > y && ty < y + 130 ? Math.max(ty, y + 28) + 24 : y + 12}px)`; // 이름표를 비켜서 적는다
   if ($('mark')) { const under = moved ? 0 : Math.max(0, Y(mark.h) + 26 - H); $('mark').style.transform = `translateY(${-under}px)`; $('mark').classList.toggle('under', under > 0); } // 화면 아래로 벗어나면 맨 아래에 적어 둔다
   $('num').firstChild.data = h.toFixed(1);
   // 처음 키에서 여기까지 자란 길이를 벽에 연필로 잰다. 눈금 한 칸이 진짜 1cm. 글씨는 이름표와 겹치면 그 아래로 내린다
@@ -270,6 +269,9 @@ function draw() {
   if (sky !== s) { sky = s; $('sky').innerHTML = SKY[s]; } $('when').textContent = moved ? ym(d) : '위로 밀어요';
   face($('head'), h, moved || gift === 'cloth' && st === 'fit');
   look(g, st, s);
+  // 벽 글씨는 이름표를 비켜서 적는다. 아래로 잘리면 이름표를 빼고 올려 적고, 그래도 잘리면 글씨를 뺀다
+  const q = $('quote'), below = low || ty > y && ty < y + 130 ? Math.max(ty, y + 28) + 24 : y + 12, cut = v => v + q.offsetHeight > H - 4, alone = !!oops && !!q.firstChild && low && cut(below), qy = alone ? y + 12 : below;
+  $('tag').style.visibility = alone && !cut(qy) ? 'hidden' : ''; q.style.visibility = cut(qy) ? 'hidden' : ''; q.style.transform = `translateY(${qy}px)`;
   if (was !== st) { $('tag').classList.toggle('lit', st === (gift === 'jump' ? 'after' : 'fit')); if (was && moved) { navigator.vibrate?.(30); if (gift === 'jump' && st === 'after') fall(g); } was = st; }
   say(d, s, g, st);
 }
@@ -286,7 +288,7 @@ function look(g, st, s) {
   const d = dress(cloth ? { wear, size, mood, big } : {});
   $('head').setAttribute('transform', d.head); $('back').innerHTML = d.back; $('front').innerHTML = d.front; $('face').innerHTML = d.face; $('mouth').setAttribute('d', d.mouth);
   S.classList.toggle('grown', cloth && st === 'fit'); S.classList.toggle('cold', mood === 'cold'); S.classList.toggle('hot', mood === 'hot'); S.classList.toggle('snowy', mood === 'cold' && s === '겨울');
-  const q = AI?.quotes?.oops; oops = q && mood === 'cold' && q.size === size && q.wear === wear && q.season === s ? q : null; $('quote').innerHTML = oops && H - rest() > (moved ? 150 : 210) ? `“${q.text}”<span>${q.ai} 답이 조심하라던 일, ${week(q.week)}</span>` : loose(mood, far) ? `옷이 아직<br>${far > 8 ? '너무' : '조금'} 커요<svg viewBox="0 0 62 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 3Q8 32 48 34M38 25L49 34L38 42"/></svg>` : ''; // 낮은 화면에서는 적을 자리가 없어서 뺀다
+  const q = AI?.quotes?.oops; oops = q && mood === 'cold' && q.size === size && q.wear === wear && q.season === s ? q : null; $('quote').innerHTML = oops && (moved || H - rest() > 210) ? `“${q.text}”<span>${q.ai} 답이 조심하라던 일, ${week(q.week)}</span>` : loose(mood, far) ? `옷이 아직<br>${far > 8 ? '너무' : '조금'} 커요<svg viewBox="0 0 62 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 3Q8 32 48 34M38 25L49 34L38 42"/></svg>` : '';
 }
 // 넓은 화면의 옷걸이: 사이즈마다 이 아기가 제철에 한 달 이상 입는 옷 가운데 가장 먼저 입는 것을 건다. 없으면 빈 옷걸이만 건다. 누르면 그 옷을 고른다
 function rail(on) {
@@ -328,7 +330,7 @@ function say(d, s, g, st) {
   const next = me && nextGift(birth, today()), r = me?.s === size && me.w === wear && plan?.run, wait = r && r.days >= ENOUGH && Math.max(0, Math.round((dayAt(birth, r.month) - today()) / 864e5));
   if (!given) { const own = moved && gift === 'cloth' && st === 'fit'; $('whose').textContent = own ? '아기 생일은?' : '예시 생일'; $('whose').classList.toggle('hey', own); }
   const other = wear === '여름옷' ? '겨울옷' : '여름옷', season = w => w.replace('옷', ''); // 이 옷은 맞아도 같은 사이즈의 다른 철 옷은 어긋나는지
-  $('sub').textContent = (moved || !me && !got()) && plan?.miss && st === 'fit' ? `생일 ${count(plan.miss)}일(${plan.miss.map(d => `${d.getMonth() + 1}/${d.getDate()}`).join('~')}생)\u2060은 ${season(wear)}에 한 달도 못 입어요.`
+  $('sub').textContent = (moved || !me && !got()) && plan?.miss && st === 'fit' ? `생일 ${count(plan.miss)}일(${plan.miss.map(d => `${d.getMonth() + 1}/${d.getDate()}`).join('~')})\u2060은 ${season(wear)}에 한 달도 못 입어요.`
     : moved && tiny && !got() ? `AI 답 ${tiny.n}개는 신생아 옷이라는데, 생후 ${Math.round(mo)}개월에 맞아요.`
     : moved && plan && !got() && st === 'fit' && plan.run.days >= ENOUGH && WEAR[wear].includes(s) && run(birth, size, other, age).days < ENOUGH ? `같은 ${size}${size % 10 ? '라도' : '이라도'} ${other}은 ${season(other)}에 한 달도 못 입어요.`
     : moved ? `${ym(d)}, ${mo < .5 ? '갓 태어난 때예요' : '생후 ' + Math.round(mo) + '개월쯤이에요'}.`
@@ -342,8 +344,8 @@ function say(d, s, g, st) {
   tidy(); if ($('go').textContent !== go) $('go').textContent = go;
   clearTimeout(quiet); quiet = setTimeout(() => { $('said').textContent = `${m} ${$('sub').textContent}`; }, 700); // 읽어 주는 말은 움직임이 멈춘 뒤에 한 번만
 }
-// 종이 단추가 이름표를 덮으면 단추를 빼고, 자란 길이를 덮으면 길이를 뺀다
-function tidy() { const b = $('paperbtn'), G = $('grew').firstElementChild; if (over(b, $('tag').querySelector('b'))) b.hidden = true; G.classList.toggle('beneath', over(b, G)); }
+// 종이 단추가 이름표를 덮으면 단추를 빼고, 자란 길이를 덮거나 길이가 아래로 잘리면 길이를 뺀다
+function tidy() { const b = $('paperbtn'), G = $('grew').firstElementChild; if (over(b, $('tag').querySelector('b'))) b.hidden = true; G.classList.toggle('beneath', over(b, G) || G.getBoundingClientRect().bottom > S.getBoundingClientRect().bottom); }
 function fall(g) { const e = document.createElement('div'); e.className = 'fall'; e.style.cssText = `left:${fw() + 4}px;top:${Y(g.at) + 24}px`; e.innerHTML = `<svg viewBox="0 0 48 48">${g.ico}</svg>`; e.onanimationend = () => e.remove(); S.append(e); }
 const set = v => { h = Math.min(Math.max(HI, base), Math.max(Math.min(LO, base), Math.round(v * 100) / 100)); if (Y(h) < BOOK + 14) cam = h - (rest() - BOOK - 14) / ppc; draw(); };
 const start = () => { moved = true; first = false; hello = ''; S.classList.remove('idle'); };
@@ -405,7 +407,7 @@ $('go').onclick = () => { if (skip) return skip(); const g = GIFT[gift](), st = 
     if (!ok && !plan.pick) return buy(true);
     if (!ok) { size = plan.pick; save(); options(); return grow(grown(plan.run.month)); }
   } else if (gift === 'jump' ? st === 'fit' : st === 'before') return grow(gift === 'jump' ? g.to : g.from);
-  if (got()) { if (gift === 'jump' || !(open() > age + .1)) return $('bookbtn').onclick(); $('cal2').onclick(); return notice($('copied').textContent); }
+  if (got()) { if (gift === 'jump' || !(open() > age + .1)) return $('bookbtn').onclick(); $('cal2').onclick(); const d = dayAt(birth, open()); return notice(`${d.getFullYear()}년 ${md(d)} 알림을 만들었어요. 안 뜨면 사파리나 크롬에서 다시 눌러 주세요.`); }
   gift === 'cloth' ? buy() : note(); };
 function note() { const { name, find } = GIFT[gift](); $('findone').hidden = !find; if (find) { $('findone').href = search(find); $('findone').textContent = `네이버에서 ${name} 찾기`; }
   $('text').value = letter(); $('copied').textContent = ''; const cm = gift === 'cloth' ? grow1() : 0; $('stripbtn').hidden = cm < .5; $('stripbtn').textContent = `선물에 넣을 ${cm.toFixed(1)}cm 종이 자 보기`; $('stripmsg').textContent = ''; $('tobook').hidden = !!me; $('nsay').textContent = given || me ? '마음대로 고쳐 쓰세요.' : `예시 아기(${md(birth)}생)로 쓴 쪽지예요. 태어난 날을 넣으면 그 아기에게 맞춰요.`; $('note').showModal(); }
