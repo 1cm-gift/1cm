@@ -1,12 +1,13 @@
 // node site/build.mjs  →  docs/data/genrank.json(API 응답을 센 숫자)으로 docs/ 의 쪽과 app.js, app.css, sitemap.xml 을 만든다
+// 제목, 설명, 공유 그림은 쪽마다 다르다: copy() 의 title 과 desc, file() 의 og 그림. 모두 다른지는 scripts/shots.mjs 가 센다(shots/README.md)
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { BAND, BY_HEIGHT, cell, dayAt, joined, md, misfit, pick, rows, run, shop, SIZES, WEAR, wears, when, ym } from './core.mjs'
+import { BAND, BY_HEIGHT, cell, dayAt, joined, md, misfit, pick, rows, run, shop, SIZES, tint, WEAR, wears, WHAT, when, ym } from './core.mjs'
 import { week as short } from './messages.mjs'
 const SITE = 'https://1cm-gift.github.io/1cm/', GR = 'https://www.genrank.com/ko-kr'
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8'), out = new URL('../docs/', import.meta.url)
-const F = JSON.parse(readFileSync(new URL('data/genrank.json', out))), C = F.cloth, body = read('body.html'), css = read('style.css')
-const js = `{\n${['core.mjs', 'messages.mjs', 'diary.mjs', 'strip.mjs', 'app.js'].map(read).join('\n').replace(/^export /gm, '')}}\n`, hash = createHash('sha1').update(js + css).digest('hex').slice(0, 8)
+const F = JSON.parse(readFileSync(new URL('data/genrank.json', out))), C = F.cloth, body = read('body.html'), css = ['style.css', 'phone.css', 'laptop.css'].map(read).join('')
+const js = `{\n${['core.mjs', 'messages.mjs', 'diary.mjs', 'strip.mjs', 'kid.mjs', 'app.js'].map(read).join('\n').replace(/^export /gm, '')}}\n`, hash = createHash('sha1').update(js + css).digest('hex').slice(0, 8)
 const today = new Date(F.last + 'T00:00:00'), Y = 2026 /* 철이 어긋나는 생일은 이해에 태어난 아기로 센다 */, months = Array.from({ length: 12 }, (_, i) => i + 1), KINDS = Object.keys(WEAR), FIRST = +Object.entries(C.named).sort((a, b) => b[1] - a[1])[0][0] // 처음 보여 줄 사이즈는 AI 답이 가장 많이 권한 것
 const day = s => { const [y, m, d] = s.split('-').map(Number); return `${y}년 ${m}월 ${d}일` }
 // 숫자 옆에 붙이는 출처: 그 숫자가 나온 GenRank 질문과 측정 주
@@ -18,6 +19,7 @@ const DYE = { 여름옷: '#2f8fd0', 봄가을옷: '#e98a3a', 겨울옷: '#8c3b5e
 const miss = Object.fromEntries(SIZES.map(z => [z, Object.fromEntries(KINDS.map(w => [w, misfit(z, w, Y)]))]))
 const days = s => s.reduce((n, [a, b]) => n + Math.round((b - a) / 864e5) + 1, 0), tell = s => joined(s).map(x => x.map(md).join('~')).join(', ')
 const both = z => { const bad = new Set(['여름옷', '겨울옷'].flatMap(w => miss[z][w].flatMap(([a, b]) => { const o = []; for (let d = new Date(a); d <= b; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) o.push(md(d)); return o }))); return 365 - bad.size }
+const loose = misfit(80, '여름옷', Y, 5) // 한 사이즈 크게, 5cm 일찍부터 입힐 때
 // 제철에 한 달 이상 입는 생일. misfit 이 준 묶음의 바깥
 const step = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
 const good = (z, w) => { const s = joined(miss[z][w]); return s.map(([, b], i) => [step(b, 1), step(s[(i + 1) % s.length][0], -1)]) }
@@ -41,9 +43,13 @@ const fact80 = `70, 80 같은 치수로 사이즈를 권한 AI 답 ${C.sized}개
 const FACT = `<h2 id="eighty">AI가 권한 80, 생일에 따라 철이 어긋나요</h2>
 <p>‘${C.ask}’에 나온 답 ${C.total}개를 읽었어요. <b>${fact80}.</b> 개월로만 권한 답과, 70이나 75를 금방 작아지는 신생아 옷이라고만 한 답은 빼고 셌어요. ${from(C)}</p>
 <p>한국 아기에게 개월마다 가장 많은 키로, ${Y}년 생일 365개를 하나씩 넣어 봤어요. <b>${tell(miss[80]['여름옷'])}에 태어난 아기는 80 여름옷을 여름에 한 달도 못 입어요.</b> 365일 가운데 ${days(miss[80]['여름옷'])}일이에요. 80 겨울옷은 ${tell(miss[80]['겨울옷'])}에 태어난 아기가 그래요. 여름옷도 겨울옷도 제철에 맞는 생일은 1년에 ${both(80)}일뿐이에요.</p>
+<p>한 사이즈 크게 입히는 집이라면(키 72.5cm부터) 어긋나는 생일은 ${days(loose)}일로 줄어요. 그래도 ${tell(loose)}생은 여전히 여름에 못 입어요.</p>
 ${year(80)}
 <p>계절을 따지라고 한 답은 ${C.season}개예요. 그 계절이 언제인지는 아기마다 스스로 계산해야 해요. ${from(C)}</p>`
 
+// 첫 화면 바로 아래: 선물 상자에 넣는 종이 자
+const BOX = `<figure class="box"><svg viewBox="0 0 360 200" role="img" aria-label="아기 옷과 종이 자를 넣은 선물 상자"><g transform="rotate(7 262 150)"><path d="M238 8H286V170H238Z" fill="#fffefb" stroke="#14302c" stroke-width="1.5"/><path d="M238 8H286V26H238Z" fill="#cf2f1f"/><path d="M238 22H286V26H238Z" fill="#fff6e6"/><path d="${Array.from({ length: 26 }, (_, i) => `M238 ${34 + i * 5}h${i % 5 ? 7 : 15}`).join('')}" stroke="#14302c"/>${[68, 67, 66, 65].map((n, i) => `<text x="258" y="${38 + i * 25}" font-size="11" font-weight="600" fill="#14302c">${n}</text>`).join('')}</g><path d="M96 74L66 92L78 118L90 112V170H202V112L214 118L226 92L196 74C186 88 106 88 96 74Z" fill="#2f8fd0"/><path d="M96 74C106 88 186 88 196 74" fill="none" stroke="#1f6ea6" stroke-width="5"/><text x="146" y="128" font-size="38" font-weight="700" text-anchor="middle" fill="#fff">70</text><path d="M44 132H316V196H44Z" fill="#ffd348"/><path d="M36 122H324V142H36Z" fill="#e0a800"/><path d="M168 122H192V196H168Z" fill="#cf2f1f"/></svg><figcaption><b>자랄 길이를 종이로 뽑아 선물에 넣어요</b><span id="boxsay">실물 길이의 종이 자예요. 받은 집에서 아기 키를 표시하다가, 표시가 빨간 칸에 닿으면 옷을 꺼내요.</span><button id="boxbtn">종이 자 뽑아 보기</button></figcaption></figure>
+`
 const GIFTS = {
   mini: { path: `q/${F.mini.slug}/`, big: '신생아 아기띠,<br>첫날부터<br>쓸 수 있을까?', title: '신생아 아기띠 선물, 첫날부터 쓸 수 있을까', text: `AI 답 ${F.mini.total}개 중 <b>${F.mini.hit}개</b>가 베이비뵨 미니를 꼽았어요. ${from(F.mini)} 설명서의 시작 기준은 키 53cm, 몸무게 3.2kg이고, 11kg까지 써요. 갓 태어난 아기의 키는 보통 50cm쯤이라 며칠에서 몇 주 기다릴 수 있어요.` },
   duplo: { path: `q/${F.duplo.slug}/`, big: '돌 선물 블록,<br>돌에 바로<br>쓸 수 있을까?', title: '돌 선물 블록 듀플로, 돌에 바로 쓸 수 있을까', text: `AI 답 ${F.duplo.total}개 중 <b>${F.duplo.hit}개</b>에 듀플로가 나와요. ${from(F.duplo)} 레고가 말하는 시작 나이는 18개월이에요. 돌에 선물하면 반년쯤 뒤에 꺼내요.` },
@@ -54,11 +60,11 @@ const CATS = [
   { key: 'products-baby-carriers', name: '아기띠', asks: ['mini'], gift: 'mini', big: '아기띠 선물,<br>AI는 뭐라고<br>했을까?', h1: '아기띠 선물, AI는 무엇을 꼽았고 언제부터 쓸까' },
   { key: 'products-baby-toys', name: '장난감', asks: ['duplo', 'jump'], gift: 'duplo', big: '아기 장난감 선물,<br>AI는 뭐라고<br>했을까?', h1: '아기 장난감 선물, AI는 무엇을 꼽았고 언제부터 쓸까' }]
 const brandPath = b => `brand/${b.slug.normalize('NFC')}/`
-export const pages = [{ path: '', big: '1cm 밀면<br>1cm 자라요' }, ...months.map(month => ({ path: `born-${month}/`, month, big: `${month}월에 태어난<br>아기 옷 선물,<br>언제 맞을까?` })), ...SIZES.map(size => ({ path: `size-${size}/`, size, big: `아기 옷 ${size},<br>몇 개월에 맞을까?` })),
+export const pages = [{ path: '', big: '80 여름옷이<br>맞는 날이<br>한겨울이라면' }, ...months.map(month => ({ path: `born-${month}/`, month, big: `${month}월에 태어난<br>아기 옷 선물,<br>언제 맞을까?` })), ...SIZES.map(size => ({ path: `size-${size}/`, size, big: `아기 옷 ${size},<br>몇 개월에 맞을까?` })),
   { path: `q/${C.slug}/`, ask: true, big: 'AI가 권한<br>아기 옷 80,<br>여름에 맞을까?' }, ...Object.entries(GIFTS).map(([gift, g]) => ({ path: g.path, gift, big: g.big })), ...F.brands.map(brand => ({ path: brandPath(brand), brand, big: `${brand.name}<br>옷 선물,<br>몇 사이즈를 살까?` })), ...CATS.map(cat => ({ path: `category/${cat.key.replace('products-baby-', '')}/`, cat, big: cat.big, ...(cat.gift !== 'cloth' && { gift: cat.gift }) }))]
 export const file = p => p.path ? p.path.slice(0, -1).replaceAll('/', '-') : 'home' // 공유 그림 이름
 const plain = t => t.replace(/<span class="from">.*?<\/span> ?/g, '').replace(/<[^>]+>/g, ''), sayLine = z => C.says[z]?.map(a => `${a.text}라는 답이 ${a.n}개`).join(', ')
-const byMonth = `<table><caption>태어난 달마다 제철에 맞는 가장 이른 사이즈(그 달 15일에 태어난 아기)</caption><thead><tr><th scope="col">태어난 달</th>${KINDS.map(w => `<th scope="col">${w}</th>`).join('')}</tr></thead><tbody>${months.map(m => `<tr><th scope="row">${m}월</th>${KINDS.map(w => `<td>${pick(near(m), w)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+const byMonth = `<table class="bymonth"><caption>태어난 달마다 제철에 맞는 가장 이른 사이즈(그 달 15일에 태어난 아기)</caption><thead><tr><th scope="col">태어난 달</th>${KINDS.map(w => `<th scope="col">${w}</th>`).join('')}</tr></thead><tbody>${months.map(m => `<tr><th scope="row">${m}월</th>${KINDS.map(w => `<td>${pick(near(m), w)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
 const shops = `<h2 id="shop">옷을 고른다면</h2>
 <p>AI 답 ${C.total}개에서 자주 나온 곳이에요. ${from(C)} 많이 나왔다고 품질이나 판매가 1위라는 뜻은 아니에요.</p>
 <ul>${F.brands.map(b => `
@@ -78,12 +84,12 @@ export function copy({ month, size, gift, ask, brand, cat }) {
     lead: `아기 옷 선물을 물으니 AI 답 ${C.total}개 중 <b>${brand.hit}개</b>에 <a href="${GR}/e/${encodeURIComponent(brand.slug)}">${brand.name}</a>${(brand.name.charCodeAt(brand.name.length - 1) - 0xac00) % 28 ? '이' : '가'} 나왔어요. ${from(C)} ${BY_HEIGHT.includes(brand.name) ? '2014년 조사에서는 키를 사이즈로 썼어요. 지금은 12M처럼 개월로 적은 상품도 있을 수 있으니 상품 사이즈표에서 키를 보세요.' : '사이즈를 키로 적는지는 확인하지 못했어요. 상품 사이즈표에서 키를 먼저 보세요.'}`, table: byMonth }
   if (size) return { ...base, h1: `아기 옷 ${z} 사이즈는 몇 개월에 맞을까`, title: `아기 옷 ${z} 사이즈, 몇 개월에 맞을까`, desc: `${z} 사이즈는 키 ${z - 2.5}~${z + 2.5}cm에 맞아요. 한국 아기에게는 ${BAND[z]}개월에 가장 많은 키예요. 태어난 달마다 언제, 어느 계절에 입는지 보세요.`,
     lead: `${z} 사이즈는 키 ${z - 2.5}~${z + 2.5}cm에 맞아요. 한국 아기 키 조사에서 ${BAND[z]}개월에 가장 많은 키예요. AI 답 ${C.total}개 가운데 ${C.named[z]}개가 ${z}${z % 10 ? '를' : '을'} 권했${z < 80 && C.says[z]?.[0] ? `고, ${C.says[z][0].n}개는 금방 작아지는 신생아 옷이라고 했어요` : sayLine(z) ? `어요. 언제부터 입는지는 ${sayLine(z)}예요` : '어요'}. ${from(C)}${z % 10 ? ' 80~90처럼 묶어 말한 답은 세지 않았어요.' : ''}`,
-    table: `${year(z)}<table><caption>태어난 달마다 ${z} 사이즈가 맞는 때(그 달 15일에 태어난 아기)</caption><thead><tr><th scope="col">태어난 달</th><th scope="col">키가 맞는 때</th><th scope="col">어울리는 옷(입는 차례)</th></tr></thead><tbody>${months.map(m => { const b = near(m); return `<tr><th scope="row">${m}월</th><td>${cell(when(b, z))}</td><td>${wears(b, z)}</td></tr>` }).join('')}</tbody></table>` }
+    table: `${year(z)}<table><caption>태어난 달마다 ${z} 사이즈가 맞는 때(그 달 15일에 태어난 아기)</caption><thead><tr><th scope="col">태어난 달</th><th scope="col">키가 맞는 때</th><th scope="col">어울리는 옷(입는 차례)</th></tr></thead><tbody>${months.map(m => { const b = near(m); return `<tr><th scope="row">${m}월</th><td>${cell(when(b, z))}</td><td>${tint(wears(b, z))}</td></tr>` }).join('')}</tbody></table>` }
   const list = KINDS.map(w => { const s = pick(birth, w), r = run(birth, s, w); return `${w}은 ${s} 사이즈(${ym(dayAt(birth, r.month))}부터)` }).join(', ')
   return { ...base, h1: `${month ? `${M}월에 태어난 ` : ''}아기 옷 선물, <span class="k">몇 사이즈를</span> 언제 입을까`, title: month ? `${M}월에 태어난 아기 옷 선물, 몇 사이즈가 맞을까` : '1cm 밀면 1cm 자라요: 아기 옷 선물, 언제 맞을까',
     desc: `${M}월 ${birth.getDate()}일에 태어난 아기라면 ${list}가 제철에 맞아요. 빨간 책을 1cm 밀면 아기가 1cm 자라요.`,
     lead: `70, 80 같은 아기 옷 사이즈는 키를 뜻해요. 80은 키 77.5~82.5cm에 맞아요. ${M}월 ${birth.getDate()}일에 태어난 아기라면 ${list}가 70부터 90 가운데 제철에 한 달 이상 맞는 가장 이른 사이즈예요.${month ? turn(birth) : ''}`,
-    table: `<table><caption id="cap">${birth.getFullYear()}년 ${M}월 ${birth.getDate()}일에 태어난 아기</caption><thead><tr><th scope="col">사이즈</th><th scope="col">키가 맞는 때</th><th scope="col">그 키가 많은 때</th><th scope="col">어울리는 옷(입는 차례)</th></tr></thead><tbody id="rows">${rows(birth)}</tbody></table>
+    table: `<table class="post"><caption id="cap">${birth.getFullYear()}년 ${M}월 ${birth.getDate()}일에 태어난 아기</caption><thead><tr><th scope="col">사이즈</th><th scope="col">키가 맞는 때</th><th scope="col">그 키가 많은 때</th><th scope="col">어울리는 옷(입는 차례)</th></tr></thead><tbody id="rows">${rows(birth)}</tbody></table>
 <p>아기마다 자라는 속도가 달라요. 넉넉하게 입히는 집은 이보다 한 사이즈 일찍 입히기도 해요. 태어난 아기라면 지금 키를 물어보고 위 칸에 넣는 게 가장 정확해요.</p>` }
 }
 function article(p, c, up) {
@@ -104,7 +110,7 @@ ${F.quotes.buy && F.quotes.beware ? `<li>겨울에 태어난 아기에게 80이�
 </ul>`
   return `<h1>${c.h1}</h1>
 <p>${c.lead}</p>
-${c.table}
+${home ? BOX : ''}${c.table}
 ${[weekly, (home || p.ask) && FACT, home && byMonth, p.ask && split, !p.gift && !p.brand && shops.replaceAll('{{UP}}', up), (home || p.gift && !p.cat) && others].filter(Boolean).join('\n')}
 <h2>태어난 달로 보기</h2><ul class="months">${months.map(m => link(`born-${m}/`, `${m}월`, p.month === m)).join('')}</ul>
 <h2>사이즈로 보기</h2><ul class="months">${SIZES.map(z => link(`size-${z}/`, `${z}`, p.size === z)).join('')}</ul>
@@ -119,17 +125,17 @@ ${[weekly, (home || p.ask) && FACT, home && byMonth, p.ask && split, !p.gift && 
 <li><b>베이비뵨 미니:</b> <a href="https://a.storyblok.com/f/187315/x/0301cfadea/2676a-bc-mini_om_us_print.pdf">제조사 설명서(영어)</a></li>
 <li><b>레고 듀플로:</b> <a href="https://www.lego.com/en-hk/themes/duplo/about">레고 안내(영어)</a></li>
 <li><b>점퍼루:</b> <a href="https://service.mattel.com//instruction_sheets/K6070pr-0822.pdf">피셔프라이스 설명서(영어)</a>. 모델마다 다를 수 있어요.</li>` : ''}
-<li><b>실물 크기:</b> 문틀의 자만 실물 크기예요. <button class="fit">자 맞추기</button>로 맞추면 더 정확해요.</li>
-<li><b>이름과 태어난 날:</b> 수첩에 적으면 이 휴대폰에만 저장해요. 선물 쪽지에서 링크를 보내면 태어난 날과, 넣었다면 키도 링크에 담겨 받는 사람에게 가요.</li>
+<li><b>실물 크기:</b> 문틀의 자만 실물 크기예요. <button class="fit">실물 크기로 맞추기</button>로 맞추면 더 정확해요.</li>
+<li><b>이름과 태어난 날:</b> 수첩에 적으면 이 기기에만 저장해요. 선물 쪽지에서 링크를 보내면 태어난 날과, 넣었다면 키도 링크에 담겨 받는 사람에게 가요.</li>
 </ul>
 <p>물건을 쓰기 전에는 키만 보지 말고 몸무게, 목 가누기, 가진 제품의 설명서를 함께 보세요.</p>
-<footer>출처: GenRank.com. 글꼴 IBM Plex Sans KR, 나눔손글씨 펜(SIL OFL). 그림은 이 서비스를 위해 그린 SVG예요.</footer>`
+<footer><a href="${GR}">출처: GenRank.com</a>. <a href="https://github.com/1cm-gift/1cm">코드와 만든 방법(GitHub)</a>. 글꼴 IBM Plex Sans KR, 나눔손글씨 펜(SIL OFL). 그림은 이 서비스를 위해 그린 SVG예요.</footer>`
 }
 function html(p) {
   const c = copy(p), url = SITE + encodeURI(p.path), img = `${SITE}og/${encodeURI(existsSync(new URL(`og/${file(p)}.png`, out)) ? file(p) : 'home')}.png`, // 새로 생긴 브랜드는 아직 그림이 없다
      up = '../'.repeat(p.path.split('/').length - 1), f = F[p.gift || 'cloth']
-  const msg = { mini: `AI 답 ${F.mini.hit}개가 꼽은 신생아 아기띠, 첫날부터 쓸 수 있을까요?`, duplo: `돌 아기 블록을 물으니 AI 답 ${F.duplo.hit}개에 듀플로가 나와요. 돌에 바로 쓸까요?`, jump: `AI 답 ${F.jump.hit}개에 나온 점퍼루, 목을 가눈 뒤 언제까지 쓸까요?` }[p.gift] ?? (p.brand ? `${p.brand.name} ${c.z} 여름옷을 선물하면, 언제 입을까요?` : C.named[c.z] ? `AI가 권한 ${c.z}, 여름옷으로 선물하면 언제 입을까요?` : `친구 아기에게 ${c.z} 여름옷을 선물하면, 언제 입을까요?`)
-  const fill = { DATA: `data-root="${up}" data-gift="${p.gift || 'cloth'}" data-size="${c.z}"${p.size ? ' data-own="1"' : ''}${p.brand ? ` data-brand="${p.brand.name}"` : ''} data-start="${p.month ? `${c.birth.getFullYear()}-${String(c.M).padStart(2, '0')}-15` : ''}"`, MSG: msg, SUB: '언제 맞을지 재 보는 자예요. 1cm 밀면 1cm 자라요.', SRC: `${GR}/q/${f.slug}`, SRCASK: `출처: GenRank.com, 답 ${f.total}개, ${short(F.last)}. 질문 ‘${f.ask}’ 보기`, SRCTEXT: `출처: GenRank.com<br>답 ${f.total}개, ${F.last.slice(5).split('-').map(Number).join('/')} 주`,
+  const msg = { mini: `AI 답 ${F.mini.hit}개가 꼽은 신생아 아기띠, 첫날부터 쓸 수 있을까요?`, duplo: `돌 아기 블록을 물으니 AI 답 ${F.duplo.hit}개에 듀플로가 나와요. 돌에 바로 쓸까요?`, jump: `AI 답 ${F.jump.hit}개에 나온 점퍼루, 목을 가눈 뒤 언제까지 쓸까요?` }[p.gift] ?? (p.brand ? `${p.brand.name} ${c.z} 여름옷, 이\u00a0아기는 언제 입을까요?` : C.named[c.z] ? `AI가 권한 ${c.z} 여름옷, 이\u00a0아기는 언제 입을까요?` : `친구 아기에게 ${c.z} 여름옷을 선물하면, 언제 입을까요?`)
+  const fill = { DATA: `data-root="${up}" data-gift="${p.gift || 'cloth'}" data-size="${c.z}"${p.size ? ' data-own="1"' : ''}${p.brand ? ` data-brand="${p.brand.name}"` : ''} data-start="${p.month ? `${c.birth.getFullYear()}-${String(c.M).padStart(2, '0')}-15` : ''}"`, MSG: msg, SUB: WHAT[p.gift] ? `${WHAT[p.gift]} 1cm 밀면 1cm 자라요.` : `${c.z}${c.z % 10 ? '는' : '은'} 키 ${c.z}cm 아기 옷이에요. 1cm 밀면 1cm 자라요.`, SRC: `${GR}/q/${f.slug}`, SRCASK: `출처: GenRank.com, 답 ${f.total}개, ${short(F.last)}. 질문 ‘${f.ask}’ 보기`, SRCTEXT: `출처: GenRank.com<br>답 ${f.total}개, ${F.last.slice(5).split('-').map(Number).join('/')} 주`,
     SIZES: SIZES.map(z => `<option value="${z}"${z === c.z ? ' selected' : ''}>${z} 사이즈</option>`).join(''), ARTICLE: article(p, c, up) }
   return `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

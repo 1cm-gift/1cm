@@ -2,6 +2,7 @@
 import { spawn } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => process.exit(1)) // 밖에서 끊어도 아래 exit 가 돌게
 export async function chrome(work) {
   const dir = mkdtempSync(`${tmpdir()}/1cm-`), bin = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
   const child = spawn(bin, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })

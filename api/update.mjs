@@ -51,6 +51,8 @@ const says = {
   80: [say(6, '6개월부터', t => when80(t) === 'early'), say(12, '돌 전후', t => when80(t) === 'dol'), say(14, '돌 지나서', t => when80(t) === 'after')],
   85: [say(12, '돌 전후', t => dol85.test(t))], 90: [say(12, '돌 전후', t => dol90.test(t)), say(24, '두 돌 전후', t => two.test(t))],
 }
+// 화면에 옮겨 적는 AI의 말은 이 한 마디뿐이다. 응답에서 그대로 떼어 오고, 답이 아홉 주 밖으로 밀려나도 날짜와 함께 남긴다
+const oops = A.cloth.map(r => ({ r, m: r.t.match(/(\d\d)\s*사이즈 반팔[^\n]{0,40}?(겨울에 반팔을 입게 되는 대참사)/) })).filter(x => x.m).map(({ r, m }) => ({ ai: r.ai, week: r.week, size: +m[1], wear: '여름옷', season: '겨울', text: m[2] }))[0] ?? old.quotes?.oops ?? null
 for (const z in says) says[z] = says[z].filter(s => s.n)
 // 질문마다 답에 많이 나온 이름 다섯
 const top = k => { const m = {}; for (const r of A[k]) for (const e of new Map(r.e.map(e => [e.slug, e])).values()) (m[e.slug] ??= { slug: e.slug, name: e.name.replace(/ \(.*\)$/, ''), hit: 0 }).hit++; return Object.values(m).sort((a, b) => b.hit - a.hit).slice(0, 5) }
@@ -61,7 +63,7 @@ const facts = {
   cloth: { slug: Q.cloth, ask: ask(Q.cloth) ?? old.cloth?.ask, total: A.cloth.length, weekly: weeks.map(w => n(A.cloth, r => r.week === w)), season: n(A.cloth, r => season(r.t)),
     sized: n(A.cloth, r => SIZES.some(z => named(r.t, z))), named: Object.fromEntries(SIZES.map(z => [z, n(A.cloth, r => named(r.t, z))])), new80: n(A.cloth, r => r.week === last && named(r.t, 80)), says },
   // 겨울에 태어난 아기에게 80 여름옷을 사라는 답과, 80 반팔을 겨울에 입히게 되는 일을 조심하라는 답
-  quotes: { buy: who(/겨울에 태어난[^\n]{0,60}80[^\n]{0,70}여름 옷/), beware: who(/80\s*사이즈 반팔[^\n]{0,70}겨울/) },
+  quotes: { buy: who(/겨울에 태어난[^\n]{0,60}80[^\n]{0,70}여름 옷/), beware: who(/80\s*사이즈 반팔[^\n]{0,70}겨울/), oops },
   // 많이 나온 여섯 곳. 한 번 쪽을 만든 곳은 순위가 밀려도 남겨 두어 주소가 사라지지 않게 한다
   brands: rank.filter((b, i) => i < 6 || old.brands?.some(o => o.slug === b.slug)),
   mini: count('mini', r => r.e.some(e => /^(BabyBjörn Mini|베이비뵨 미니)/.test(e.name))),

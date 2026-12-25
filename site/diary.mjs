@@ -1,4 +1,4 @@
-// 아기 수첩. 적어 둔 아기는 이 휴대폰에만 남고, 다음에 열면 그 아기부터 보여 준다
+// 아기 수첩. 적어 둔 아기는 이 기기에만 남고, 다음에 열면 그 아기부터 보여 준다
 export const shelf = {
   // 손상된 값은 버린다
   read() { try { const day = /^\d{4}-\d\d-\d\d$/, l = JSON.parse(localStorage['1cm.babies']); return Array.isArray(l) ? l.filter(b => b && typeof b.n === 'string' && day.test(b.b) && day.test(b.at) && b.h > 0) : []; } catch { return []; } },

@@ -1,0 +1,26 @@
+/* 노트북: 왼쪽 흰 문틀에 물음과 고르는 칸, 나머지는 모두 벽. 글은 아래로 */
+#rail[hidden]{display:none}
+.roomy #snow{-webkit-mask:linear-gradient(to left,#0004 calc(var(--side) - 30px),#000 var(--side));mask:linear-gradient(to left,#0004 calc(var(--side) - 30px),#000 var(--side))}
+.roomy{--w:min(var(--side) - 64px,56vh);--gap:max(22px,(var(--side) - 56vh)/2)}
+.roomy #win{width:var(--w);right:var(--gap);top:40px}
+.roomy #win svg{border-width:9px}.roomy #win::before{width:9px;margin-left:-4px}.roomy #win::after{left:-12px;right:-12px;bottom:-10px;height:16px}
+.roomy #book{border-radius:7px 4px 4px 7px}
+#rail{position:absolute;right:calc(var(--gap) - 12px);top:calc(var(--w)*.75 + 92px);width:calc(var(--w) + 24px);display:grid;grid-template-columns:repeat(5,1fr);color:var(--text)}
+#rail p{grid-column:1/-1;margin:0 12px 10px;font-size:15px;font-weight:600}
+#rail::after{content:'';position:absolute;left:0;right:0;top:34px;height:6px;border-radius:3px;background:var(--frame);box-shadow:0 2px 0 #0002}
+#rail button{display:flex;flex-direction:column;align-items:center;border:0;padding:0 0 8px;background:none;border-radius:0 0 10px 10px;line-height:1.35}
+#rail svg{display:block;overflow:visible}
+.roomy::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--edge)}
+#rail b{margin-top:auto;font-size:17px;padding:1px 9px;border-radius:12px}
+#rail span{min-height:2.6em;font-size:13px;line-height:1.3;white-space:nowrap}
+#rail button[aria-pressed=true] b{background:var(--lit);color:#14302c}
+#rail button:disabled{opacity:.75;cursor:default}
+@media(min-width:900px){#play{position:relative;display:grid;grid-template-columns:clamp(380px,30vw,460px) minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;height:calc(100vh - 88px);min-height:560px;max-height:none;background:var(--page);color:var(--text)}
+#room{grid-area:1/2/-1/3}#top{grid-row:1;min-height:300px;padding:28px 28px 0}#notice{grid-row:2;margin:0 28px 20px;border-radius:8px}#gifts{grid-row:3;display:flex;justify-content:space-between;padding:0 24px}#opt{grid-row:4;padding:12px 24px;color:var(--text)}#go{grid-row:5;margin:0 24px}
+#msg{margin-top:40px;font-size:clamp(27px,2.28vw,34px);line-height:1.26;min-height:0}#sub{margin-top:12px;font-size:16px;white-space:normal;text-wrap:balance}
+#gifts button{padding:0 9px}#gifts button[aria-pressed=true]{background:var(--text);color:var(--page)}#opt select{flex:1;border-color:currentColor;background:var(--page);color:var(--text)}#src{position:absolute;left:28px;bottom:24px;text-align:left;color:var(--text)}
+.ask{font-size:30px;line-height:34px}.ask i{min-width:88px}#frame .ask svg{width:28px;height:28px;margin-bottom:-5px}
+#quote{font-size:40px;line-height:1}#quote span{margin-top:8px;font-size:14px}
+#gifts :focus-visible,#opt :focus-visible,#go:focus-visible{outline-color:var(--text)}
+#top:has(+#notice:not([hidden])){min-height:220px}#notice{margin-top:8px}
+article{padding:26px 24px 80px}}

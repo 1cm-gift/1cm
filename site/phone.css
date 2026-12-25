@@ -1,0 +1,15 @@
+/* 휴대폰 크기마다 바꾸는 규칙. style.css 뒤에 붙어 docs/app.css 가 된다(site/build.mjs).
+   기본 배치는 style.css 에 있다: 위에서부터 물음, 미는 자, 고르는 칸, 노란 단추. 미는 자가 남는 높이를 모두 쓰고, 화면 끝에 다음 글이 48px 걸친다 */
+/* 고르기, 쪽지, 수첩은 엄지가 닿는 아래에서 올라온다 */
+@media(max-width:899px){dialog{width:100%;margin-bottom:0;border-radius:16px 16px 0 0}dialog[open]{animation:sheet .25s ease-out}}
+@keyframes sheet{0%{transform:translateY(40%)}}
+/* 좁은 화면: 창문 그림부터 줄여서 AI 답을 적는 벽을 남긴다 */
+@media(max-width:400px){#win{width:94px}}@media(max-width:380px){#win{width:78px;right:11px}}
+@media(max-width:374px){.post tbody th{width:58px}.post tbody td,.post thead th:nth-child(2){padding-left:7px}.post td~td{padding-left:0}#sub{white-space:normal}#who{gap:8px}#top label{font-size:14px}#bookbtn{padding:0 10px;font-size:14px;max-width:84px}#opt{gap:5px}#gifts button{font-size:14px}#gifts svg{width:22px;height:22px}.tag.low svg{display:none}#opt select{padding:0 8px;font-size:15px}}
+/* 아주 좁은 화면(320): 글자와 칸 사이를 줄이되 단추 높이 44px 은 그대로 둔다 */
+@media(max-width:340px){#win{width:64px}#top input{font-size:14px}#opt select{padding:0 4px;font-size:13px}#src{font-size:12px}#when{font-size:13px}#num{font-size:25px}#gifts button{font-size:13px;gap:2px}#grew b{font-size:26px}#grew span{font-size:19px}}
+/* 낮은 화면: 여백과 걸치는 글을 줄여서 미는 자리를 늘린다 */
+@media(max-height:640px){#play{height:calc(100svh - 16px)}}
+@media(max-height:700px){#top{padding-block:4px 8px}#msg{margin-top:6px}#gifts{padding-top:6px}#opt{padding-block:4px 6px;min-height:54px}#go{min-height:46px;margin-bottom:8px}}
+/* 움직임을 줄인 휴대폰 */
+@media(prefers-reduced-motion:reduce){.idle #book svg,.auto #book svg,.snowy #snow,.cold #kid svg,#sky>*,dialog[open]{animation:none}#open{transition:none}.fall{display:none}}

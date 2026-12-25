@@ -1,7 +1,7 @@
 // 선물 받은 사람이 여는 링크, 수첩이 기억하는 옷, 작은 화면을 실제로 만들어 보는 검사. docs 를 8793 포트로 띄운 뒤 node scripts/links.mjs
 import { writeFileSync } from 'node:fs'
 import { chrome } from './chrome.mjs'
-const HOME = 'http://127.0.0.1:8793/', log = [], ok = (name, pass, seen) => { log.push(`${pass ? '맞음' : '틀림'}  ${name}: ${seen}`); if (!pass) process.exitCode = 1 }
+const HOME = process.env.SITE || 'http://127.0.0.1:8793/', log = [], ok = (name, pass, seen) => { log.push(`${pass ? '맞음' : '틀림'}  ${name}: ${seen}`); if (!pass) process.exitCode = 1 }
 const T = `var $=i=>document.getElementById(i),set=(i,v)=>{$(i).value=v;$(i).onchange({target:$(i)})},ask=()=>document.querySelector('.ask')?.textContent??'',see=()=>[$('num').textContent,$('msg').textContent,$('sub').textContent,ask()].join(' / ');`
 const link = (b, s, w) => `#b=${b}&g=cloth&s=${s}&w=${encodeURIComponent(w)}`
 // 2026년 12월 24일, 1cm가 60.3px인 아이폰처럼 열고, 보내는 링크는 붙잡아 둔다

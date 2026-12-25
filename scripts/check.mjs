@@ -2,7 +2,7 @@
 // 1) 태어난 날·사이즈·옷을 바꿔 가며 쪽지가 나올 때까지 누르고, 문구·단추·쪽지의 달이 서로 맞는지 본다
 // 2) 심사와 발표가 있는 날을 포함해 여러 날에 열어 첫 화면의 흐름이 그대로인지 본다
 import { chrome } from './chrome.mjs'
-const HOME = 'http://127.0.0.1:8793/', NOW = process.argv[2] || '2026-12-24'
+const HOME = process.env.SITE || 'http://127.0.0.1:8793/', NOW = process.argv[2] || '2026-12-24'
 const at = (p, day) => p.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `{const D=Date,gap=new D('${day}T12:00:00')-D.now();Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+gap)}static now(){return D.now()+gap}}}` })
 const lab = `const $=i=>document.getElementById(i),set=(i,v)=>{$(i).value=v;$(i).onchange({target:$(i)})},see=()=>[$('num').textContent,$('msg').textContent,$('go').textContent];
 const SEASON=['겨울','겨울','봄','봄','봄','여름','여름','여름','가을','가을','가을','겨울'],OK={여름옷:['여름'],봄가을옷:['봄','가을'],겨울옷:['겨울']};`

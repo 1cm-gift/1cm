@@ -15,7 +15,7 @@ export function strip({ from, grow, fit, size, wear, start, when, season, face, 
   };
   return `<style>@page{size:A4 portrait;margin:0}</style>${Array.from({ length: n }, (_, i) => piece(i)).join('')}<div class="how"><svg class="face" viewBox="0 0 200 190">${face}</svg><h2>${size} ${wear}, ${when}쯤 꺼내 입기</h2>
 <p>앞으로 ${grow.toFixed(1)}cm. 이 종이 자가 진짜 그 길이예요.</p>
-<ol><li>종이 자를 오려 옷과 같이 선물 상자에 넣어요.${n > 1 ? ' 1번 위쪽 점선과 2번 아래쪽 점선을 맞대어 붙여요.' : ''}</li><li>받은 집에서는 잰 키를 눈금에 표시하고 날짜를 적어요. 눈금 숫자가 아기 키예요.</li><li>${season}에, 표시가 ${touch ? '빨간 책에 닿으면' : '노란 칸에 들어오면'} 꺼내 입어요.</li></ol>
+<ol><li>종이 자를 오려 옷과 같이 선물 상자에 넣어요.${n > 1 ? ' 1번 위쪽 점선과 2번 아래쪽 점선을 맞대어 붙여요.' : ''}</li><li>받은 집에서는 잰 키를 눈금에 표시하고 날짜를 적어요. 눈금 숫자가 아기 키예요.</li><li>${season}에, 표시가 ${touch ? '빨간 칸에 닿으면' : '노란 칸에 들어오면'} 꺼내 입어요.</li></ol>
 <div class="letter">${text}</div>
 <div class="size"><i></i>신용카드 짧은 쪽을 이 줄에 대 보세요. 길이가 같으면 실물 크기로 나온 거예요. 다르면 배율을 100%로 바꿔 다시 뽑으세요.</div>
 <p class="by">1cm 밀면 1cm 자라요, 1cm-gift.github.io/1cm</p></div>`;

@@ -2,7 +2,7 @@
 // 자료 파일을 늦게 주거나, 오류로 주거나, 비워서 주고 화면에 무엇이 뜨는지 본다. 사진은 shots/state-*.png
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { chrome } from './chrome.mjs'
-const HOME = 'http://127.0.0.1:8793/', real = readFileSync('docs/data/genrank.json', 'utf8'), F = JSON.parse(real), log = []
+const HOME = process.env.SITE || 'http://127.0.0.1:8793/', real = readFileSync('docs/data/genrank.json', 'utf8'), F = JSON.parse(real), log = []
 mkdirSync('shots', { recursive: true })
 const ok = (name, pass, seen) => { log.push(`${pass ? '맞음' : '틀림'}  ${name}: ${seen}`); if (!pass) process.exitCode = 1 }
 const at = (p, day) => p.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `{const D=Date,gap=new D('${day}T12:00:00')-D.now();Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+gap)}static now(){return D.now()+gap}}}` })
@@ -46,7 +46,8 @@ await Promise.all([
     const T = `var $=i=>document.getElementById(i),set=(i,v)=>{$(i).value=v;$(i).onchange({target:$(i)})},see=()=>[$('num').textContent,$('msg').textContent,$('sub').textContent,$('go').textContent].join(' / ');`, go = async (js, ms = 100) => { await p.run(T + js); await p.sleep(ms); return p.run(T + 'see()') }, val = i => p.run(`document.getElementById('${i}').value`)
     const again = async (list, day, hash = '') => { await p.run(`localStorage['1cm.babies']=${JSON.stringify(typeof list === 'string' ? list : JSON.stringify(list))}`); if (day) await at(p, day); await p.open('about:blank'); await p.open(HOME + hash); await p.sleep(600); return p.run(T + 'see()') }
     let a = await go(`$('birth').onchange({target:Object.assign($('birth'),{value:'0002-12-01'})})`); ok('자판으로 연도를 치는 중에는 되돌리지 않음', (await val('birth')) === '0002-12-01', await val('birth')); await go(`set('birth','2026-03-15')`); ok('끝까지 치면 그날로', (await val('birth')) === '2026-03-15', a)
-    a = await go(`set('birth','2023-01-01')`); ok('두 돌 넘은 날', (await p.run(notice)).includes('두 돌 전 아기'), await p.run(notice))
+    a = await go(`set('birth','2023-01-01')`); ok('두 돌 넘은 생일은 월과 일만', (await p.run(notice)).includes('1월 1일에 태어난 아기라면') && (await p.run(`document.getElementById('birth').value`)).endsWith('-01-01'), await p.run(notice))
+    a = await go(`set('birth','2030-01-01')`); ok('너무 먼 예정일', (await p.run(notice)).includes('열 달 안까지'), await p.run(notice))
     a = await go(`set('birth','2025-04-24');set('tall','88');set('size',80);set('wear','여름옷');$('go').click()`); ok('또래보다 큰 아기(20개월 88cm)', a.includes('100 여름옷 찾기') || (await p.run(`document.getElementById('bt').textContent`)) === '100 여름옷 고르기', a + ' / ' + await p.run(`document.getElementById('fitline').textContent`)); await shot(p, 'big'); await p.run(`document.getElementById('buy').close()`)
     a = await go(`set('birth','2026-12-01');set('size',80);for(let i=0;i<2;i++)$('go').click();document.querySelector('[data-g=mini]').click()`); ok('다 키운 뒤 다른 선물을 누르면 처음 키로', a.startsWith('52.7cm') || a.startsWith('52.6cm'), a)
     a = await go(`set('tall','30')`); ok('나이와 크게 다른 키', (await p.run(notice)).includes('키를 다시 확인') && a.startsWith('52.7cm') && (await val('tall')) === '', await p.run(notice))
@@ -66,6 +67,12 @@ await Promise.all([
   chrome(async p => { // 움직이는 동안: 건너뛰기, 읽어 주는 말, 옛 휴대폰의 색
     await phone(p); await p.open(HOME); await p.sleep(500); await p.run(`window.SAID=0;new MutationObserver(()=>SAID++).observe(document.getElementById('said'),{childList:true});document.getElementById('go').click()`); await p.sleep(400); const mid = await p.run(`document.getElementById('go').textContent`); await p.sleep(7600); const said = await p.run('SAID'); ok('자라는 동안 읽어 주는 말', said >= 1 && said <= 3, `${said}번, 단추는 「${mid}」`)
     await p.open(HOME); await p.sleep(400); await p.run(`document.getElementById('go').click()`); await p.sleep(300); await p.run(`document.getElementById('go').click()`); await p.sleep(100); const s = await p.run(`document.getElementById('num').textContent+' '+document.getElementById('go').textContent`); ok('건너뛰기', s === '77.6cm 여름옷은 70으로 바꾸기', s)
-    const css = readFileSync('docs/app.css', 'utf8').replaceAll('light-dark(', 'no-such('); await p.run(`document.querySelector('link[href*="app.css"]').remove();document.head.append(Object.assign(document.createElement('style'),{textContent:${JSON.stringify(css)}}))`); await p.sleep(200); const c = await p.run(`getComputedStyle(document.getElementById('play')).backgroundColor+' '+getComputedStyle(document.getElementById('stage')).backgroundColor`); ok('light-dark 를 모르는 휴대폰의 색', c === 'rgb(17, 64, 58) rgb(158, 216, 201)', c); await shot(p, 'oldphone'); ok('난 오류', !p.errors.length, p.errors.length + '개') }),
+    const css = readFileSync('docs/app.css', 'utf8').replaceAll('light-dark(', 'no-such('); await p.run(`document.querySelector('link[href*="app.css"]').remove();document.head.append(Object.assign(document.createElement('style'),{textContent:${JSON.stringify(css)}}))`); await p.sleep(900); const c = await p.run(`getComputedStyle(document.getElementById('play')).backgroundColor+' '+getComputedStyle(document.getElementById('stage')).backgroundColor`); ok('light-dark 를 모르는 휴대폰의 색', c === 'rgb(17, 64, 58) rgb(169, 195, 214)', c); await shot(p, 'oldphone'); ok('난 오류', !p.errors.length, p.errors.length + '개') }),
+  chrome(async p => { // 첫 쪽은 저절로 맞는 날까지 자라고, 손을 대면 멈춘다
+    const num = () => p.run(`document.getElementById('num').textContent+' '+document.getElementById('stage').className`), touch = type => p.cdp('Input.dispatchMouseEvent', { type, x: 200, y: 400, button: 'left', clickCount: 1 })
+    await phone(p); await p.open(HOME); await p.sleep(7000); let a = await num(); ok('저절로 80이 맞는 날까지', a.startsWith('77.6cm') && a.includes('snowy'), a)
+    await p.open(HOME); await p.sleep(900); await touch('mousePressed'); await touch('mouseReleased'); await p.sleep(4500); a = await num(); ok('먼저 손대면 자라지 않음', a.includes('idle'), a)
+    await p.open(HOME); await p.sleep(3600); await touch('mousePressed'); a = await num(); await p.sleep(900); const b = await num(); await touch('mouseReleased'); ok('자라는 중에 잡으면 멈춤', a.split('cm')[0] === b.split('cm')[0] && parseFloat(a) > 53 && parseFloat(a) < 77, `${a} | ${b}`)
+    await p.open(HOME + 'size-85/'); await p.sleep(3600); a = await num(); ok('다른 쪽은 가만히', a.includes('idle'), a); ok('난 오류', !p.errors.length, p.errors.length + '개') }),
 ])
 console.log(log.join('\n'))
