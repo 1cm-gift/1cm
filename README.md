@@ -34,7 +34,7 @@ python3 -m http.server 8793 --directory docs     # http://localhost:8793 에서 
 **AI 답이 정하는 것:** 처음 묻는 사이즈(가장 많이 권한 80), 밀 때 벽에 나오는 「AI 답 3개, 6개월부터 80」과 「대참사」(구글 AI 모드, 11월 22일 주 답 1개), 옷 고르기의 브랜드 여섯, 아기띠와 블록과 점퍼루가 나온 답의 수(55, 31, 28개). 새 주에 다른 사이즈를 더 많이 권하면 첫 물음도 바뀌어요.
 **여기에 엮은 것:** 한국 아기의 개월별 키(2014년 논문), 생일, 계절, 화면과 종이의 실물 길이.
 
-숫자를 보여 주는 곳마다 측정 주와, 그 숫자가 나온 GenRank.com 질문, 브랜드, 카테고리 페이지 링크가 있어요. [어디가 어디로 이어지는지](#숫자마다-이어지는-genrankcom-페이지)
+숫자 옆마다 측정 주와 GenRank.com 링크가 있어요. [이어지는 곳 전부](#숫자마다-이어지는-genrankcom-페이지)
 
 ## 데이터에서 찾은 것
 
@@ -45,6 +45,8 @@ python3 -m http.server 8793 --directory docs     # http://localhost:8793 에서 
 
 ## 휴대폰 화면
 
+![폭 320, 360, 390, 430에서 80이 맞는 날을 연 화면](shots/phones.png)
+
 - **순서:** 물음, 미는 자, 고르는 칸. 390×844에서 미는 자가 첫 화면의 55%(463px)예요. 다음에 누를 노란 단추 하나를 엄지가 닿는 맨 아래에 화면 폭으로 두었고, 화면 끝에 다음 글이 조금 걸쳐서 아래에 더 있다는 걸 알 수 있어요.
 - **그림:** 옷은 고른 사이즈 그대로 두고 아기만 자라요. 그래서 큰 옷, 딱 맞는 옷, 작아진 옷이 글을 안 읽어도 보여요. 철이 어긋나면 벽 색이 바뀌고 눈이 오거나 땀이 나요([`site/kid.mjs`](site/kid.mjs)). 아이콘도 이모지가 아니라 이 서비스를 위해 그린 SVG예요.
 - **색:** 벽은 민트, 문틀은 흰색이에요. 가장 큰 빨강은 잡아서 미는 책, 가장 큰 노랑은 다음에 누를 단추예요. 처음 열었을 때 보이는 글자의 대비는 옷에 적힌 큰 숫자(3.5:1) 말고는 밝은 화면과 어두운 화면 모두 5:1 이상이에요.
@@ -53,10 +55,10 @@ python3 -m http.server 8793 --directory docs     # http://localhost:8793 에서 
 
 ## 31쪽마다 다른 제목, 설명, 공유 그림
 
-첫 쪽, 태어난 달 12, 사이즈 5, 질문 4, 브랜드 6, 카테고리 3쪽이에요. 글은 첫 HTML에 들어 있어요. noindex도 robots.txt 차단도 없고, 사이트맵에 31쪽이 모두 있어요.
+첫 쪽, 태어난 달 12, 사이즈 5, 질문 4, 브랜드 6, 카테고리 3쪽이에요. 쪽마다 `title`, `description`, `og:image`를 [`site/build.mjs`](site/build.mjs)의 `copy()`가 따로 만들어요. 글은 첫 HTML에 들어 있어요. noindex도 robots.txt 차단도 없고, 사이트맵에 31쪽이 모두 있어요.
 
-- [size-80](https://1cm-gift.github.io/1cm/size-80/): 「아기 옷 80 사이즈, 몇 개월에 맞을까」 / 「80 사이즈는 키 77.5~82.5cm에 맞아요. 한국 아기에게는 13~18개월에 가장 많은 키예요…」
-- [블록 질문](https://1cm-gift.github.io/1cm/q/baby-toys-best-educational-blocks/): 「돌 선물 블록 듀플로, 돌에 바로 쓸 수 있을까」 / 「AI 답 66개 중 31개에 듀플로가 나와요. 레고가 말하는 시작 나이는 18개월이에요…」
+- [size-80](https://1cm-gift.github.io/1cm/size-80/): 「아기 옷 80 사이즈, 몇 개월에 맞을까」 / 「80 사이즈는 키 77.5~82.5cm에 맞아요. 한국 아기에게는 13~18개월에 가장 많은 키예요…」 / [공유 그림](docs/og/size-80.png)
+- [블록 질문](https://1cm-gift.github.io/1cm/q/baby-toys-best-educational-blocks/): 「돌 선물 블록 듀플로, 돌에 바로 쓸 수 있을까」 / 「AI 답 66개 중 31개에 듀플로가 나와요. 레고가 말하는 시작 나이는 18개월이에요…」 / [공유 그림](docs/og/q-baby-toys-best-educational-blocks.png)
 
 ## 안 될 때 화면에 나오는 말
 
@@ -73,11 +75,11 @@ python3 -m http.server 8793 --directory docs     # http://localhost:8793 에서 
 
 | 화면에서 숫자가 나오는 곳 | 바로 옆 GenRank.com 링크 |
 |---|---|
-| 첫 화면의 물음 「AI가 권한 80」과 벽 글씨 | 같은 화면 아래쪽 「출처: GenRank.com 답 66개, 12/20 주」 → 질문 [아기 옷 선물하기 좋은 브랜드 뭐 있어?](https://www.genrank.com/ko-kr/q/baby-clothing-best-baby-gift) |
-| 첫 화면에서 아기띠, 블록, 점퍼루를 고를 때 | 같은 자리 링크가 질문 [신생아 때부터 쓸 수 있는 아기띠 추천해 줘](https://www.genrank.com/ko-kr/q/baby-carriers-best-general-2), [돌 아기 블록 교구 추천해 줘](https://www.genrank.com/ko-kr/q/baby-toys-best-educational-blocks), [아기 국민 장난감 뭐 있어?](https://www.genrank.com/ko-kr/q/baby-toys-best-general) 로 바뀌어요 |
-| 카테고리 쪽의 답 개수 | [아기 옷](https://www.genrank.com/ko-kr/c/products-baby-clothing), [아기띠](https://www.genrank.com/ko-kr/c/products-baby-carriers), [장난감](https://www.genrank.com/ko-kr/c/products-baby-toys) 카테고리 |
-| 글 속 숫자 | 문장 끝 「GenRank 질문 보기, 12월 20일 주까지」 |
-| 「70 여름옷 고르기」의 「GenRank 답 51개」 | 이름마다 그 브랜드 페이지: [밍크뮤](https://www.genrank.com/ko-kr/e/%EB%B0%8D%ED%81%AC%EB%AE%A4), [에뜨와](https://www.genrank.com/ko-kr/e/%EC%97%90%EB%9C%A8%EC%99%80-ettoi), [베베드피노](https://www.genrank.com/ko-kr/e/%EB%B2%A0%EB%B2%A0%EB%93%9C%ED%94%BC%EB%85%B8), [블루독 베이비](https://www.genrank.com/ko-kr/e/%EB%B8%94%EB%A3%A8%EB%8F%85-%EB%B2%A0%EC%9D%B4%EB%B9%84-bluedog-baby), [모이몰른](https://www.genrank.com/ko-kr/e/%EB%AA%A8%EC%9D%B4%EB%AA%B0%EB%A5%B8), [압소바](https://www.genrank.com/ko-kr/e/%EC%95%95%EC%86%8C%EB%B0%94) |
+| **브랜드** 「70 여름옷 고르기」의 「GenRank 답 51개」 | 이름마다 그 브랜드 페이지: [밍크뮤](https://www.genrank.com/ko-kr/e/밍크뮤), [에뜨와](https://www.genrank.com/ko-kr/e/에뜨와-ettoi), [베베드피노](https://www.genrank.com/ko-kr/e/베베드피노), [블루독 베이비](https://www.genrank.com/ko-kr/e/블루독-베이비-bluedog-baby), [모이몰른](https://www.genrank.com/ko-kr/e/모이몰른), [압소바](https://www.genrank.com/ko-kr/e/압소바) |
+| **카테고리** 카테고리 쪽, 모든 쪽 아래 「숫자는 여기서 왔어요」 | [아기 옷](https://www.genrank.com/ko-kr/c/products-baby-clothing), [아기띠](https://www.genrank.com/ko-kr/c/products-baby-carriers), [장난감](https://www.genrank.com/ko-kr/c/products-baby-toys) |
+| **질문** 첫 화면의 「AI가 권한 80」과 벽 글씨 | 같은 화면 「출처: GenRank.com 답 66개, 12/20 주」 → [아기 옷 선물하기 좋은 브랜드 뭐 있어?](https://www.genrank.com/ko-kr/q/baby-clothing-best-baby-gift) |
+| **질문** 첫 화면에서 아기띠, 블록, 점퍼루를 고를 때 | 같은 자리 링크가 [신생아 때부터 쓸 수 있는 아기띠 추천해 줘](https://www.genrank.com/ko-kr/q/baby-carriers-best-general-2), [돌 아기 블록 교구 추천해 줘](https://www.genrank.com/ko-kr/q/baby-toys-best-educational-blocks), [아기 국민 장난감 뭐 있어?](https://www.genrank.com/ko-kr/q/baby-toys-best-general) 로 바뀌어요 |
+| **질문** 글 속 숫자 | 문장 끝 「GenRank 질문 보기, 12월 20일 주까지」 |
 
 ## 찾은 것을 센 방법
 

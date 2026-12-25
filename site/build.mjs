@@ -119,7 +119,7 @@ ${[weekly, (home || p.ask) && FACT, home && byMonth, p.ask && split, !p.gift && 
 <h2>브랜드로 보기</h2><ul class="months wide3">${F.brands.map(b => link(brandPath(b), b.name, p.brand === b)).join('')}</ul>
 <h2>숫자는 여기서 왔어요</h2>
 <ul>
-<li><b>AI 답:</b> GenRank.com API로 ${day(F.first)} 주부터 ${day(F.last)} 주까지 ${F.weeks}주 동안의 답을 읽고 셌어요. 새 답은 일요일마다 재고, 나오면 다시 세요. <a href="${GR}">출처: GenRank.com</a></li>
+<li><b>AI 답:</b> GenRank.com API로 ${day(F.first)} 주부터 ${day(F.last)} 주까지 ${F.weeks}주 동안의 답을 읽고 셌어요. 새 답은 일요일마다 재고, 나오면 다시 세요. 읽은 질문은 GenRank.com의 ${CATS.map(cat => `<a href="${GR}/c/${cat.key}">${cat.name}</a>`).join(', ')} 카테고리에 있어요. <a href="${GR}">출처: GenRank.com</a></li>
 <li><b>옷 사이즈와 개월:</b> ‘유아복의 KS 치수체계 개정을 위한 제안 연구’, 한국의류산업학회지 16권 1호(2014). 제5차 인체치수조사로 개월마다 가장 많은 키를 찾은 논문이에요. 태어난 날은 50cm로 놓고 개월 사이는 선으로 이었어요. 지금 키를 넣으면 그 비율만큼 늘이거나 줄여요. <a href="https://koreascience.kr/article/JAKO201412835857603.pdf">논문</a></li>
 <li><b>제철:</b> 여름은 6~8월, 겨울은 12~2월, 봄가을은 3~5월과 9~11월로 봤어요. 그 안에 30일 이상 맞으면 제철에 맞는 옷이에요.</li>${home || p.gift ? `
 <li><b>베이비뵨 미니:</b> <a href="https://a.storyblok.com/f/187315/x/0301cfadea/2676a-bc-mini_om_us_print.pdf">제조사 설명서(영어)</a></li>

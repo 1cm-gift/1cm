@@ -322,7 +322,7 @@ function say(d, s, g, st) {
   const tiny = gift === 'cloth' && st === 'fit' && says().find(a => !a.month);
   const next = me && nextGift(birth, today()), r = me?.s === size && me.w === wear && plan?.run, wait = r && r.days >= ENOUGH && Math.max(0, Math.round((dayAt(birth, r.month) - today()) / 864e5));
   if (!given) { const own = !!(moved && plan?.miss && st === 'fit'); $('whose').textContent = own ? '내 생일은?' : '예시 생일'; $('whose').classList.toggle('hey', own); }
-  $('sub').textContent = oops && squat() ? `“${oops.text}”, ${oops.ai} 답`
+  $('sub').textContent = oops && squat() ? `“${oops.text}”, ${oops.ai.replace(' 모드', '')} 답` // 가장 좁은 화면(320)에서도 한 줄
     : moved && plan?.miss && st === 'fit' ? `${plan.miss.map(d => `${d.getMonth() + 1}/${d.getDate()}`).join('~')}생, 1년 중 ${count(plan.miss)}일이 이래요.`
     : moved && tiny ? `AI 답 ${tiny.n}개는 ${size}${size % 10 ? '를' : '을'} 신생아 옷이라고 했어요.`
     : moved ? `${ym(d)}, ${mo < .5 ? '갓 태어난 때예요' : '생후 ' + Math.round(mo) + '개월쯤이에요'}.`
