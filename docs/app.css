@@ -31,7 +31,7 @@ button,select{cursor:pointer}
 #stage{transition:background .6s}
 #stage.cold{background:var(--cold)}#stage.hot{background:var(--hot)}
 #snow{position:absolute;inset:0 0 0 var(--post);pointer-events:none;opacity:0;transition:opacity .6s;background-image:radial-gradient(circle,#fff 4px,#fff0 5px),radial-gradient(circle,#fff 2.5px,#fff0 3.5px),radial-gradient(circle,#fff 3px,#fff0 4px);background-size:90px 110px,60px 80px,120px 140px;background-position:20px 0,60px 40px,100px 90px}
-.grown .ai{visibility:hidden}
+.idle .ai,.grown .ai{visibility:hidden}
 #quote{position:absolute;top:0;margin:0;font:23px/1.05 "Nanum Pen Script",cursive;color:var(--text);pointer-events:none;text-wrap:balance}#quote svg{display:block;width:2.4em;margin:.1em 0 0 .8em}#quote span{display:block;margin-top:5px;font:500 12px/1.35 "IBM Plex Sans KR",sans-serif}
 #top .hey{background:var(--lit);color:var(--ink);font-weight:600;padding:3px 8px;margin-left:-8px;border-radius:14px}
 .snowy #snow{opacity:.95;animation:snow 6s linear infinite}
@@ -55,7 +55,7 @@ button,select{cursor:pointer}
 .ask i{display:inline-block;min-width:62px;font-style:normal}
 #frame .ask svg{position:static;display:inline-block;width:20px;height:20px;margin:0 3px -3px 0;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .mark{position:absolute;left:0;width:100%;border-top:2px solid var(--red);padding-left:7px;font:21px/1 "Nanum Pen Script",cursive;color:#a5281a;white-space:nowrap}
-.idle .behind,.beneath{visibility:hidden}
+.beneath{visibility:hidden}
 .idle .ask{opacity:1}.ask{opacity:0;transition:opacity .3s}
 .under{border-color:transparent;font-size:17px}.under::after{content:' ↓'}
 .gap{position:absolute;width:9px;background:var(--red)}
@@ -96,7 +96,7 @@ button,select{cursor:pointer}
 .fall{position:absolute;width:120px;height:120px;pointer-events:none;animation:drop 1.1s cubic-bezier(.55,0,.85,.6) forwards}
 @keyframes drop{15%{transform:rotate(-16deg)}30%{transform:rotate(12deg)}40%{transform:rotate(0)}100%{transform:translateY(620px) rotate(80deg)}}
 #stage:not(.idle)~#fitbtn,#paperbtn[hidden]{display:none}
-.fit{border:0;background:none;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+.fit,#egbtn{border:0;background:none;padding:8px 0;text-decoration:underline;text-underline-offset:3px} #egbtn{min-height:44px}
 #fitbtn,#paperbtn{position:absolute;left:120px;bottom:12px;min-height:44px;padding:0 11px;border:1.5px solid #14302c66;border-radius:22px;background:#fffefb;color:#14302c;font-size:15px;white-space:nowrap}
 #gifts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 12px 0}
 #gifts button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;border:0;background:none;padding:0;font-size:15px;border-radius:22px;white-space:nowrap}
@@ -131,7 +131,6 @@ tbody th{font-size:19px;line-height:1.2}
 .w{white-space:nowrap;border-bottom:3px solid #2f8fd0}.w1{border-color:#e98a3a}.w2{border-color:#8c3b5e}
 .bymonth td{font-size:17px}
 .bymonth thead th:nth-child(n+2){border-bottom:4px solid #2f8fd0}.bymonth thead th:nth-child(3){border-color:#e98a3a}.bymonth thead th:nth-child(4){border-color:#8c3b5e}
-.bymonth .me>*{background:var(--lit);color:#14302c;font-weight:700}.bymonth .me th{box-shadow:-8px 0 0 var(--lit)}
 .months{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;padding:0;list-style:none}
 .months li{margin:0}
 .months a{display:flex;align-items:center;justify-content:center;min-height:46px;border:1.5px solid var(--rule);border-radius:6px;text-decoration:none}
